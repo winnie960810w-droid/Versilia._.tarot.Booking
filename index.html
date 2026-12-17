@@ -341,6 +341,7 @@ h1 em{font-family:'Noto Sans TC','Source Han Sans TC',sans-serif!important}
 .crow .stepper button.plb{background:var(--acc);color:#fff;font-weight:700;font-size:20px;border-radius:9px;margin:3px;min-width:34px;box-shadow:0 2px 6px -2px rgba(176,127,122,.7)}
 .crow .stepper button.plb:active{background:var(--acc-dk)}
 .crow .stepper button.plb.dis{background:#e6dcdb;color:#fff;box-shadow:none;opacity:1}
+.shotnote{font-size:12px;color:var(--mute);text-align:center;margin:6px 0 2px;font-family:var(--sans)}
 </style>
 </head>
 <body>
@@ -427,10 +428,16 @@ const low=list=>Math.min(...list.filter(i=>i>=0).map(i=>minPrice(SVCS[i])));
 function page(back,title,body){return `<section class="view"><button class="backlink" onclick="go('${back}')">← 返回上一層</button><div class="sec" style="padding-top:22px"><div class="sec-head"><h2>${title}</h2></div>${body}</div></section>`;}
 function menuHTML(v){
  const [,name,type,k]=v.split('_');
+ if(name==='help')return helpPage();
+ if(name==='helpl')return helpLovePage();
+ if(name==='helpq')return helpQPage(type);
+ if(name==='helpr')return helpRPage();
+ if(name==='ask')return askPage();
+ if(name==='asksub')return askSubPage(type);
  if(name==='tarot')return page('home','塔羅占卜',
   (TEXT>=0?card("go('m_text')",'🔮 文字占卜','離線文字占卜，不用同時在線，72小時內上傳解析',from(low([TEXT])),'text'):'')+
   (VOICE>=0?card(`openPlan(${VOICE},null)`,'✦ 語音通話占卜','即時語音通話，邊抽牌邊討論',from(low([VOICE])),'voice'):''));
- if(name==='text'&&TEXT>=0)return page('m_tarot','文字占卜',SVCS[TEXT].plans.map((p,n)=>card(`openPlan(${TEXT},${n})`,esc(p.name)+(p.tag?`<span class="badge">${esc(p.tag)}</span>`:''),`抽 ${+p.cards||3} 張牌\n${esc(p.desc||'')}`,fmt(p.price)+' / 題',(+p.cards||3)>3?'deep':'simple')).join(''));
+ if(name==='text'&&TEXT>=0)return page('m_tarot','文字占卜',SVCS[TEXT].plans.map((p,n)=>card(`openPlan(${TEXT},${n})`,esc(p.name)+(p.tag?`<span class="badge">${esc(p.tag)}</span>`:''),`抽 ${cl(+p.cards||3)} 張牌\n${esc(p.desc||'')}`,fmt(p.price)+' / 題',(+p.cards||3)>3?'deep':'simple')).join('')+'<button class="btn ghost" style="margin-top:6px" onclick="go(\'m_help\')">我不知道怎麼選，寧汐幫幫我🥹</button>');
  if(name==='candle')return page('home','魔法蠟燭',card("go('m_order_single')",'🕯️ 單顆蠟燭','感情、豐盛、淨化、退散、好運，可混搭多顆','','single')+card("go('m_order_set')",'🕯️🕯️ 套組蠟燭','兩款配方組合，可混搭多組','','set'));
  if(name==='plan')return planPage();
  if(name==='planhi')return planHiPage(+type);
@@ -594,6 +601,48 @@ function planFormPage(){
  return planBack(PLAN.mode==='custom'?'m_plancustom':'m_planhi_'+PLAN.q,'填寫資料，傳給寧汐',h,false);
 }
 
+
+/* ═════════ 文字占卜：幫我選方案／你發生了什麼事 ═════════ */
+const cl=n=>n>3?'7～8':n;
+const HELP_CATS=[['love','❤️','感情'],['work','💼','工作'],['money','💵','財務'],['people','🤝','人際'],['future','🔭','未來發展'],['unknown','🥹','我不知道算哪一類']];
+const HELP_Q={love:[['我只想知道大方向（會不會在一起/脫單/分手/復合）細節沒差啦～',0],['我想要知道他對我的想法',1],['我想知道這段關係未來發展',0],['我想知道他希望我怎麼做',1],['我想知道他對我深層看法',1],['我想知道他的現況',1]],
+ other:[['我只想知道大方向，細節沒差啦~',0],['我只想知道這件事到底要不要做',0],['我沒有很急只是想體驗',0],['我想知道事情的環境怎麼樣',1],['我想知道在這件事我的心態好不好',1],['我想知道在這件事我的做法對不對',1],['我想知道這件事未來怎麼發展',0]]};
+const HELP={cat:'',sel:[]};
+HELP_Q.lovenone=[['我想知道會不會脫單',0],['我想知道有沒有合適的對象',0],['我想知道桃花在哪裡出現',1],['我想知道我怎麼做比較好',1],['我想知道我的心態狀態好不好',1]];
+const hq=c=>HELP_Q[c]||HELP_Q.other;
+function lineGo(msg){copyText(msg);const u=lineURL(msg);const w=window.open(u,'_blank');if(!w)location.href=u;}
+function helpBtn(){return '';}
+function helpPage(){return page('m_text','你現在哪方面遇到狀況？',HELP_CATS.map(c=>card(`helpCat('${c[0]}')`,`${c[1]} ${c[2]}`,'')).join(''));}
+function helpCat(c){if(c==='unknown'){lineGo('🔮 寧汐塔羅｜文字占卜\n我不知道怎麼選方案，也不知道我的狀況算哪一類，想跟寧汐諮詢～');return;}HELP.cat=c;HELP.sel=[];go(c==='love'?'m_helpl':'m_helpq_'+c);}
+function helpLovePage(){return page('m_help','感情：你有特定的對象嗎？',card("helpLove('love')",'💗 有特定對象','')+card("helpLove('lovenone')",'🌱 無特定對象',''));}
+function helpLove(c){HELP.cat=c;HELP.sel=[];go('m_helpq_'+c);}
+function helpQPage(c){
+ const lc=c==='lovenone';if(!lc&&!HELP_CATS.some(x=>x[0]===c))return helpPage();HELP.cat=c;
+ const nm=lc?'感情':HELP_CATS.find(x=>x[0]===c)[2];
+ return page(lc||c==='love'?'m_helpl':'m_help',`${nm}：你想知道什麼？`,'<p class="hint">可以複選</p>'+hq(c).map((q,x)=>`<button type="button" class="rush ${HELP.sel.includes(x)?'on':''}" data-h="${x}" onclick="helpTog(${x})">${q[0]}</button>`).join('')+`<button class="btn" id="h-next" style="margin-top:18px" ${HELP.sel.length?'':'disabled'} onclick="go('m_helpr')">${HELP.sel.length?'看寧汐的推薦 →':'請先選擇至少一項'}</button>`);
+}
+function helpTog(x){const k=HELP.sel.indexOf(x);if(k>=0)HELP.sel.splice(k,1);else HELP.sel.push(x);
+ document.querySelectorAll('.rush[data-h]').forEach(b=>b.classList.toggle('on',HELP.sel.includes(+b.dataset.h)));
+ const b=$('h-next');b.disabled=!HELP.sel.length;b.textContent=HELP.sel.length?'看寧汐的推薦 →':'請先選擇至少一項';}
+function planIdx(kind){const P=SVCS[TEXT].plans;return kind==='deep'?P.findIndex(p=>(+p.cards||3)>3):P.findIndex(p=>(+p.cards||3)<=3);}
+function helpRPage(){
+ if(!HELP.cat||!HELP.sel.length)return helpPage();
+ const L=hq(HELP.cat),dp=HELP.sel.filter(x=>L[x][1]).length,sp=HELP.sel.length-dp,rec=dp>=sp?'deep':'simple';
+ const nm=k=>k==='deep'?'深度占卜方案':'簡易占卜方案',oth=rec==='deep'?'simple':'deep';
+ return page('m_helpq_'+HELP.cat,'那麼寧汐推薦你',`<div class="note-box" style="text-align:center;font-size:17px;line-height:1.7;padding:22px 16px">「<b>${nm(rec)}</b>」<br>最適合你噢🔮</div><button class="btn" onclick="helpPick('${rec}')">選擇「${nm(rec)}」</button><button class="btn ghost" style="margin-top:12px" onclick="helpPick('${oth}')">選擇「${nm(oth)}」</button>`);
+}
+function helpPick(k){const n=planIdx(k);if(n>=0)openPlan(TEXT,n);}
+const ASK_NAME={love:'感情',work:'工作',money:'財務',other:'其他'};
+const ASK_CATS=[['love','❤️','感情','桃花脫單／曖昧暈船／分手復合'],['work','💼','工作','想換工作／工作運勢／工作發展'],['money','💵','財務','財務運勢／財務管理／財務狀況'],['other','💫','其他','人際關係／未來發展／不知道需要跟寧汐聊聊']];
+const ASK_SUB={love:[['single','我想知道會不會脫單！（無對象）'],['crush','我現在有曖昧/好感對象想知道發展🥹'],['crisis','我現在關係出問題有點危機'],['ex','我想要跟前任復合']],
+ work:[['change','我在考慮換工作'],['find','我正在找工作/面臨抉擇'],['future','我想知道未來工作狀況/發展']],
+ other:[['people','我現在人際狀況出了些問題'],['future','我想知道我的未來發展'],['unsure','我不知道我現在的狀況，需要寧汐幫我釐清']]};
+function askBack(){const a=S(TEXT).ask||{};return ASK_SUB[a.cat]?'m_asksub_'+a.cat:'m_ask';}
+function askPage(){return page(TEXT+'-1','你現在發生了什麼事呢？～',ASK_CATS.map(c=>card(`askCat('${c[0]}')`,`${c[1]} ${c[2]}`,c[3])).join(''));}
+function askCat(c){S(TEXT).ask={cat:c,key:'',label:''};if(ASK_SUB[c])go('m_asksub_'+c);else go(TEXT+'-2');}
+function askSubPage(c){if(!ASK_SUB[c])return askPage();return page('m_ask',ASK_NAME[c]==='其他'?'想聊聊哪一方面呢？':ASK_NAME[c]+'：你現在的狀況是？',ASK_SUB[c].map((q,x)=>card(`askSub('${c}',${x})`,q[1],'')).join(''));}
+function askSub(c,x){S(TEXT).ask={cat:c,key:ASK_SUB[c][x][0],label:ASK_SUB[c][x][1]};go(TEXT+'-2');}
+
 /* ═════════ 狀態與路由 ═════════ */
 const ST={};
 function S(i){return ST[i]||(ST[i]={plan:null,qty:1,date:0,f:{},chk:false,sent:false});}
@@ -670,24 +719,24 @@ function step1(i){
   if(st.lines)return cartStep1(i);
   let h=`<section class="view"><button class="backlink" onclick="go('${st.back||'home'}')">← ${st.back?'返回上一層':'回首頁'}</button>${stepsBar(1)}<div class="sec" style="padding-top:22px"><div class="sec-head"><span class="tag">${esc(s.en||'SERVICE')} ｜ ${esc(s.name)}</span><h2>${esc(s.stepTitle||'選擇方案')}</h2>${s.desc?`<p class="hint">${esc(s.desc)}</p>`:''}</div>`;
   if(s.type==='ritual'&&s.moon)h+=moonHeroHTML();
-  h+=s.plans.map((p,k)=>st.only&&st.plan!==k?'':`<div class="opt ${st.plan===k?'sel':''}" onclick="pickPlan(${i},${k})">${p.tag?`<span class="badge top">${esc(p.tag)}</span>`:''}<div class="on-t">${esc(p.name)}${(s.anims||[]).includes('tarot')&&p.cards?`<span class="badge">抽 ${p.cards} 張牌</span>`:''}</div>${p.desc?`<div class="on-d">${esc(p.desc)}</div>`:''}<div class="on-p">${fmt(p.price)}${s.type==='ritual'&&s.qty?'<small style="font-size:12px;color:var(--mute)"> ／份</small>':(s.id==='y9j12s8'?'<small style="font-size:12px;color:var(--mute)"> / 題</small>':'')}</div></div>${st.plan===k?animBox(i,p):''}`).join('');
+  h+=s.plans.map((p,k)=>st.only&&st.plan!==k?'':`<div class="opt ${st.plan===k?'sel':''}" onclick="pickPlan(${i},${k})">${p.tag?`<span class="badge top">${esc(p.tag)}</span>`:''}<div class="on-t">${esc(p.name)}${(s.anims||[]).includes('tarot')&&p.cards?`<span class="badge">抽 ${cl(+p.cards)} 張牌</span>`:''}</div>${p.desc?`<div class="on-d">${esc(p.desc)}</div>`:''}<div class="on-p">${fmt(p.price)}${s.type==='ritual'&&s.qty?'<small style="font-size:12px;color:var(--mute)"> ／份</small>':(s.id==='y9j12s8'?'<small style="font-size:12px;color:var(--mute)"> / 題</small>':'')}</div></div>${st.plan===k?animBox(i,p):''}`).join('');
   if(s.type==='ritual'&&s.qty&&st.plan!=null)h+=`<div class="qtyrow"><span style="font-size:13.5px;font-weight:500">數量</span><div class="stepper"><button onclick="chQty(${i},-1)">−</button><span class="qn">${st.qty}</span><button onclick="chQty(${i},1)">＋</button></div></div>`;
   if(s.type==='ritual'&&s.moon)h+=`<div class="sec" style="padding-top:22px"><div class="sec-head"><span class="tag">選擇吉日</span><p class="hint">新月與滿月都是吉日，選最近、最順的日子即可。</p></div><div class="dates">${datesHTML(i)}</div><div class="swipe">← 左右滑動看更多吉日 →</div></div>`;
   if(minQ(i,st.plan)>1)h+=`<p class="hint">單顆蠟燭低消 NT$1,200（不含運費），此款最少 ${minQ(i,st.plan)} 顆</p>`;
   if(s.ship)h+='<p class="hint">寄送運費 NT$60，會加在匯款金額中</p>'+COD;
   if(s.note)h+=`<div class="note-box">${esc(s.note)}</div>`;
   const ok=st.plan!=null;
-  h+=`<button class="btn" ${ok?'':'disabled'} onclick="go('${i}-2')">${ok?'下一步：填寫資料 →':'請先選擇方案'}</button></div></section>`;
+  h+=`<button class="btn" ${ok?'':'disabled'} onclick="go('${i===TEXT?'m_ask':i+'-2'}')">${ok?'下一步：填寫資料 →':'請先選擇方案'}</button></div></section>`;
   return h;
 }
 function animBox(i,p){
   const s=SVCS[i],a=s.anims||[];if(!a.length)return '';
   let h='<div class="drawbox">';
-  if(a.includes('tarot')){const n=+p.cards||3;h+=`<div class="dt">${esc(p.name)}・抽牌示意<span class="badge">抽 ${n} 張牌</span></div><div class="tstage" data-n="${n}"></div>`;
-    if(s.type==='reading')h+=`<div class="dsteps"><div><b>步驟一</b>閉上眼，內心冷靜下來</div><div><b>步驟二</b>默想你的問題畫面</div><div><b>步驟三</b>在 1～78 中選出 ${n} 個數字，下一步填寫</div></div><div class="dnote">數字請勿重複，不要選 0 或 79 以上</div>`;}
+  if(a.includes('tarot')){const n=+p.cards||3;h+=`<div class="dt">${esc(p.name)}・抽牌示意<span class="badge">抽 ${cl(n)} 張牌</span></div><div class="tstage" data-n="${n}"></div><div class="shotnote">※ 抽牌畫面僅為示意圖</div>`;
+    if(s.type==='reading')h+=`<div class="dsteps"><div><b>步驟一</b>閉上眼，內心冷靜下來</div><div><b>步驟二</b>默想你的問題畫面</div><div><b>步驟三</b>在 1～78 中選出 ${cl(n)} 個數字，下一步填寫</div></div><div class="dnote">數字請勿重複，不要選 0 或 79 以上</div>`;}
   if(a.includes('ziwei'))h+=`${a.includes('tarot')?'<div class="sublabel">＋ 紫微斗數命盤解析</div>':''}<div class="zstage"></div>`;
   if(a.includes('astro'))h+=`${a.length>1?'<div class="sublabel">＋ 西洋占星星盤解析</div>':''}<div class="astage"></div>`;
-  if(s.type==='reading'&&[3,7].includes(+p.cards||3))h=h.replace('<div class="drawbox">',`<div class="drawbox"><img class="shot" src="${(+p.cards||3)===7?IMG.deep:IMG.simple}" alt="抽牌牌陣">`);
+  if(s.type==='reading'&&[3,7].includes(+p.cards||3))h=h.replace('<div class="drawbox">',`<div class="drawbox"><img class="shot" src="${(+p.cards||3)===7?IMG.deep:IMG.simple}" alt="抽牌牌陣"><div class="shotnote">※ 牌陣圖僅為示意圖</div>`);
   return h+'</div>';
 }
 function pickPlan(i,k){const st=S(i);if(st.plan===k)return;st.plan=k;st.qty=minQ(i,k);go(i+'-1');setTimeout(()=>{const el=document.querySelectorAll('.opt')[k];if(el)el.scrollIntoView({behavior:RM?'auto':'smooth',block:'start'});},60);}
@@ -699,11 +748,12 @@ function fieldsOf(i){
   const contact={k:'contact',l:'你的 LINE ID 或手機號碼',req:1,tip:`${B.short||'我'}收到後會用 LINE 聯絡你。LINE ID 在 LINE「主頁 → 設定 → 個人檔案」可以看到；沒有設定 ID 就填手機號碼。`,ph:'例：xiaomei123 或 0912-345-678'};
   if(s.type==='reading'){
     F.push({k:'name',l:'姓名或綽號',req:1},{k:'gender',l:'性別、星座',req:1,ph:'例：女、天蠍座'},contact);
-    if((s.anims||[]).includes('tarot')){const n=+(plan(i)||{}).cards||3;F.push({k:'nums',l:`你選的 ${n} 個數字（1～78）`,req:1,ph:'例：7、23、56',tip:'照上一步的抽牌步驟，默想問題後寫下數字'});}
+    if((s.anims||[]).includes('tarot')){const n=+(plan(i)||{}).cards||3;F.push({k:'nums',l:`你選的 ${cl(n)} 個數字（1～78）`,req:1,ph:'例：7、23、56',tip:'照上一步的抽牌步驟，默想問題後寫下數字'});}
     if(s.birth)F.push({k:'birth',l:'出生年月日',req:1,ph:'國曆，例：1995/03/15'},{k:'btime',l:'出生時間',ph:'例：14:30，不知道可留空'},{k:'bplace',l:'出生地點',ph:'例：台中市'});
     F.push({k:'bg',l:'事情的經過／阻礙',req:1,ta:1},{k:'q',l:'想知道什麼未來方向',req:1,ta:1});
-    if(s.love)F.push({sub:'💕 感情補充題問區',small:'沒有對象可不填'},{k:'pname',l:'對象姓名或綽號'},{k:'pgender',l:'對象性別、星座'},{k:'pstatus',l:'目前感情狀況',sel:['單身','暗戀中','曖昧中','交往中','分手／復合考慮中']});
-    if(s.work)F.push({sub:'💼 工作補充題問區',small:'非工作題不用填'},{k:'job',l:'工作性質、行業'},{k:'exp',l:'工作年資'});
+    const A=i===TEXT?(S(i).ask||{}):null;
+    if(s.love&&(!A||(A.cat==='love'&&A.key!=='single')))F.push({sub:'💕 感情補充題問區',small:'沒有對象可不填'},{k:'pname',l:'對象姓名或綽號'},{k:'pgender',l:'對象性別、星座'},{k:'pstatus',l:'目前感情狀況',sel:['單身','暗戀中','曖昧中','交往中','分手／復合考慮中']});
+    if(s.work&&(!A||A.cat==='work'))F.push({sub:'💼 工作補充題問區',small:'非工作題不用填'},{k:'job',l:'工作性質、行業'},{k:'exp',l:'工作年資'});
   }else if(s.type==='live'){
     F.push({k:'name',l:'姓名',req:1},contact);
     if(s.birth)F.push({k:'birth',l:'出生年月日',req:1,ph:'國曆，例：1995/03/15'},{k:'btime',l:'出生時間',req:1,ph:'例：14:30（越準越好）'},{k:'bplace',l:'出生地點',req:1,ph:'例：台中市'});
@@ -712,17 +762,19 @@ function fieldsOf(i){
     F.push({k:'me',l:'我的姓名 & 生日',req:1,ph:'例：王小明 1990/03/15'},contact,{k:'you',l:'對方姓名 & 生日',ph:'感情類請填，可留空'},{k:'feat',l:'對方特徵',ta:1,ph:'外型、個性、你們目前的關係狀態…'},{k:'wish',l:'心願',req:1,ta:1,tip:'用「肯定句」寫出想實現的結果，像它已經發生一樣',ph:'例：我和○○順利復合，感情穩定升溫'});
   }
   if(s.ship)F.push({sub:'📦 7-11 取貨資料',small:'運費 NT$60'},{k:'rname',l:'領貨姓名',req:1},{k:'rphone',l:'領貨電話',req:1,ph:'例：0912-345-678'},{k:'store',l:'7-11 取件門市',req:1,ph:'例：○○門市'});
-  if(s.extraQ)F.push({k:'extra',l:s.extraQ,ta:1});
+  if(i===TEXT)F.push({sub:'💬 回覆偏好'},{k:'night',l:'可以接受寧汐半夜傳解析嗎？',req:1,choice:['🌙可以半夜傳！我不怕打擾','☀️我休息了，請排程到早上']},{k:'style',l:'希望解讀風格',req:1,choice:['我需要溫柔委婉一點🥹','我要超級直接，我需要被點醒！']});
+  else if(s.extraQ)F.push({k:'extra',l:s.extraQ,ta:1});
   return F;
 }
 function step2(i){
   const s=SVCS[i],st=S(i);
-  let h=`<section class="view"><button class="backlink" onclick="go('${i}-1')">← 上一步，修改方案</button>${stepsBar(2)}<div class="sec" style="padding-top:22px"><div class="sec-head"><span class="tag">STEP 02 ｜ 填寫資料</span><h2>${esc(s.formTitle||(s.type==='ritual'?'越具體，能量越聚焦':'寫下你想問的事'))}</h2><p class="hint">越詳細，${esc(B.short||'我')}越能幫你看清楚 ✨</p></div>`;
+  let h=`<section class="view"><button class="backlink" onclick="go('${i===TEXT&&st.ask&&st.ask.cat?askBack():i+'-1'}')">← 上一步</button>${stepsBar(2)}<div class="sec" style="padding-top:22px"><div class="sec-head"><span class="tag">STEP 02 ｜ 填寫資料</span><h2>${esc(s.formTitle||(s.type==='ritual'?'越具體，能量越聚焦':'寫下你想問的事'))}</h2><p class="hint">越詳細，${esc(B.short||'我')}越能幫你看清楚 ✨</p></div>`;
   if(i===TEXT)h+=rushHTML(i);
   h+=fieldsOf(i).map(f=>{
     if(f.sub)return `<div class="form-sub">${esc(f.sub)}${f.small?`<small>${esc(f.small)}</small>`:''}</div>`;
     const v=esc(st.f[f.k]||''),lab=`<label>${esc(f.l)}${f.req?'<span class="req">必填</span>':'<span class="opt-t">選填</span>'}</label>${f.tip?`<div class="tip">${esc(f.tip)}</div>`:''}`;
     const on=`oninput="setF(${i},'${f.k}',this.value)"`;
+    if(f.choice)return `<div class="field">${lab}${f.choice.map((c,x)=>`<button type="button" class="rush ${st.f[f.k]===c?'on':''}" data-c="${f.k}" onclick="setC(${i},'${f.k}',${x})">${esc(c)}</button>`).join('')}</div>`;
     if(f.sel)return `<div class="field">${lab}<select onchange="setF(${i},'${f.k}',this.value)"><option value="">請選擇</option>${f.sel.map(o=>`<option ${st.f[f.k]===o?'selected':''}>${esc(o)}</option>`).join('')}</select></div>`;
     if(f.ta)return `<div class="field">${lab}<textarea ${on} placeholder="${esc(f.ph||'')}">${v}</textarea></div>`;
     return `<div class="field">${lab}<input ${on} value="${v}" placeholder="${esc(f.ph||'')}"></div>`;
@@ -731,6 +783,7 @@ function step2(i){
   return h;
 }
 function setF(i,k,v){S(i).f[k]=v;formCheck(i);}
+function setC(i,k,x){const f=fieldsOf(i).find(q=>q.k===k);S(i).f[k]=f.choice[x];document.querySelectorAll(`.rush[data-c="${k}"]`).forEach((b,y)=>b.classList.toggle('on',y===x));formCheck(i);}
 function formMissing(i){const st=S(i);const m=fieldsOf(i).find(f=>f.req&&!String(st.f[f.k]||'').trim());return m?m.l:'';}
 function formCheck(i){const b=$('f-next');if(!b)return;const m=formMissing(i);b.disabled=!!m;b.textContent=m?`請填寫「${m}」`:'下一步：匯款與送出 →';}
 
@@ -762,6 +815,7 @@ function payReason(i){const st=S(i);if(!/^\d{5}$/.test(st.f._last5||''))return '
 function buildMsg(i){
   const s=SVCS[i],st=S(i),p=plan(i);
   let m=`🔮 ${B.brand}｜${s.name}預約\n`+(st.lines?cartMsg(i):`【方案】${p.name}${s.type==='ritual'&&s.qty?` × ${st.qty}`:''}（${fmt(amount(i))}）\n`);
+  if(i===TEXT&&st.ask&&st.ask.cat)m+=`【目前狀況】${ASK_NAME[st.ask.cat]}${st.ask.label?'｜'+st.ask.label:''}\n`;
   if(i===TEXT)m+=st.rush?`【加急】${st.rush===100?'48':'24'}小時內 +NT$${st.rush}\n`:'【時程】72小時內上傳解牌結果\n';
   if(s.type==='ritual'&&s.moon){const e=moonList()[st.date];m+=`【日期】${fmtFull(e.date)} ${e.sign}座${e.phase==='new'?'新月':'滿月'}\n`;}
   if(s.ship)m+=`【運費】${fmt(s.ship)}（已含在上方金額）\n`;
