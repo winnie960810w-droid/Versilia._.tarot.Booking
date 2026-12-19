@@ -369,7 +369,15 @@ body.typing .rv-float,body.typing .line-float{display:none}
 .why-t{font-family:var(--sans);font-weight:700;color:var(--acc);margin-bottom:6px;font-size:14.5px}
 .why-box p{margin:0 0 8px;font-size:13.5px;line-height:1.85}
 .why-box p:last-child{margin-bottom:0}
-#rv-sheet{position:fixed;inset:0;z-index:60;pointer-events:none}
+#rv-sheet,#sl-sheet{position:fixed;inset:0;z-index:60;pointer-events:none}
+#sl-sheet.open{pointer-events:auto}
+#sl-sheet.open .sh-bg{opacity:1}
+#sl-sheet.open .sh-panel{transform:none}
+.sl-frame{width:100%;height:46vh;min-height:300px;border:1px solid var(--line);border-radius:14px;background:#fff}
+.slotbox{background:var(--soft);border:1px solid var(--line);border-radius:calc(var(--rad)*.8);padding:14px 16px;margin:4px 0 6px}
+.slot-t{font-family:var(--sans);font-weight:700;color:var(--acc);margin-bottom:6px;font-size:15px}
+.vlock{display:none}
+.nums-err{font-size:12.5px;color:#b5484f;margin-top:6px;line-height:1.6}
 #rv-sheet.open{pointer-events:auto}
 .sh-bg{position:absolute;inset:0;background:rgba(69,65,69,.38);opacity:0;transition:opacity .3s}
 #rv-sheet.open .sh-bg{opacity:1}
@@ -590,15 +598,16 @@ function wayPage(type){const way=CART[type].way;
 /* 單顆 vs 套組 幫我選 */
 const H3_OPTS=[['想要不同的蠟燭都體驗看看',0],['我想要大小顆自由搭配',0],['我有很多不同方面類型的願望',0],['我想先體驗看看',0],['我喜歡划算一點',1],['我想要一次把我的願望加成效果最大',1],['我想要拿回來就無腦燒不用自己搭配',1]];
 const H3={sel:[]};
-const H3_WHY={single:'<p>因為你想自己搭配、慢慢體驗不同方面的蠟燭噢～單顆蠟燭有感情、豐盛、淨化、退散、好運 5 種配方，大小顆可以自由搭配，也可以混搭很多款，願望比較多的你最適合！</p><p>⚠️ 提醒你，單顆蠟燭有低消噢！每筆訂單要滿 NT$1,200（不含運費）才可以訂購，不同款、不同大小可以自由湊到低消～</p>',
+const H3_WHY={trial:'<p>因為你想先體驗看看噢～第一次接觸蠟燭，寧汐會建議你先從「套組蠟燭」開始！</p><p>單顆蠟燭有低消，每筆訂單要滿 NT$1,200（不含運費），第一次體驗會比較有負擔；套組沒有低消，一組就可以訂購，而且兩顆已經幫你搭配好，先體驗看看最輕鬆嘍～之後想要更多變化，再用單顆自由加購就可以噢！</p>',
+ single:'<p>因為你想自己搭配、慢慢體驗不同方面的蠟燭噢～單顆蠟燭有感情、豐盛、淨化、退散、好運 5 種配方，大小顆可以自由搭配，也可以混搭很多款，願望比較多的你最適合！</p><p>⚠️ 提醒你，單顆蠟燭有低消噢！每筆訂單要滿 NT$1,200（不含運費）才可以訂購，不同款、不同大小可以自由湊到低消～</p>',
  set:'<p>因為你想要簡單、划算又有加成的選擇噢～套組每組是兩顆搭配好的蠟燭（例如淨化＋感情），寧汐已經幫你配好了，拿回來直接燒就好，不用自己煩惱怎麼搭配！</p><p>價格也比分開買兩顆單顆更划算一點，而且套組沒有低消，一組就可以訂購嘍～</p>',
  tie:'<p>你的想法裡，有想自己搭配的部分，也有想要簡單划算的部分噢～這種時候寧汐會建議你從「套組蠟燭」開始，兩顆已經搭配好、沒有低消，先體驗看看，之後想要更多變化，再用單顆自由加購就可以嘍！</p><p>如果你想自己挑配方，單顆蠟燭也可以，只是記得單顆有低消 NT$1,200（不含運費）噢！</p>'};
 function help3Page(){return page('m_candle','單顆還是套組呢？','<p class="hint">可以複選</p>'+H3_OPTS.map((q,x)=>`<button type="button" class="rush ${H3.sel.includes(x)?'on':''}" data-h3="${x}" onclick="help3Tog(${x})">${q[0]}</button>`).join('')+`<button class="btn" id="h3-next" style="margin-top:18px" ${H3.sel.length?'':'disabled'} onclick="go('m_help3r')">${H3.sel.length?'看寧汐的推薦 →':'請先選擇至少一項'}</button>`);}
 function help3Tog(x){const k=H3.sel.indexOf(x);if(k>=0)H3.sel.splice(k,1);else H3.sel.push(x);document.querySelectorAll('.rush[data-h3]').forEach(b=>b.classList.toggle('on',H3.sel.includes(+b.dataset.h3)));const b=$('h3-next');b.disabled=!H3.sel.length;b.textContent=H3.sel.length?'看寧汐的推薦 →':'請先選擇至少一項';}
 function help3RPage(){
  if(!H3.sel.length)return help3Page();
- const st=H3.sel.filter(x=>H3_OPTS[x][1]).length,sg=H3.sel.length-st,rec=sg>st?'single':'set',oth=rec==='single'?'set':'single';
- const nm=k=>k==='single'?'單顆蠟燭':'套組蠟燭',why=sg===st?H3_WHY.tie:H3_WHY[rec];
+ const st=H3.sel.filter(x=>H3_OPTS[x][1]).length,sg=H3.sel.length-st,trial=H3.sel.includes(3),rec=!trial&&sg>st?'single':'set',oth=rec==='single'?'set':'single';
+ const nm=k=>k==='single'?'單顆蠟燭':'套組蠟燭',why=trial?H3_WHY.trial:sg===st?H3_WHY.tie:H3_WHY[rec];
  return page('m_help3','那麼寧汐推薦你',`<div class="note-box" style="text-align:center;font-size:17px;line-height:1.7;padding:22px 16px">「<b>${nm(rec)}</b>」<br>最適合你噢🕯️</div><div class="why-box"><div class="why-t">💡 為什麼推薦這個呢？</div>${why}</div><button class="btn" onclick="go('m_way_${rec}')">選擇「${nm(rec)}」</button><button class="btn ghost" style="margin-top:12px" onclick="go('m_way_${oth}')">選擇「${nm(oth)}」</button>`);}
 /* 代燒 vs 寄送 幫我選 */
 const WH_OPTS=[['我本身喜歡香氛蠟燭',0],['我喜歡火焰溫暖的感覺',0],['我喜歡精油香香的味道',0],['我很喜歡、注重儀式感',0],['我想要拿到實體商品比較放心',0],['我所在的環境不能使用明火',1],['我所在的環境不方便燒蠟燭',1],['我怕明火會有危險',1],['我很忙沒有時間顧火顧蠟燭',1],['我有點懶得自己燒',1]];
@@ -610,8 +619,8 @@ function wayHelpPage(type){return page('m_way_'+type,'寧汐代燒還是實際�
 function whTog(type,x){const k=WH.sel.indexOf(x);if(k>=0)WH.sel.splice(k,1);else WH.sel.push(x);document.querySelectorAll('.rush[data-wh]').forEach(b=>b.classList.toggle('on',WH.sel.includes(+b.dataset.wh)));const b=$('wh-next');b.disabled=!WH.sel.length;b.textContent=WH.sel.length?'看寧汐的推薦 →':'請先選擇至少一項';}
 function wayRPage(type){
  if(!WH.sel.length)return wayHelpPage(type);
- const bu=WH.sel.filter(x=>WH_OPTS[x][1]).length,se=WH.sel.length-bu,rec=se>bu?'send':'burn',oth=rec==='send'?'burn':'send';
- const nm=k=>k==='send'?'實際商品寄送':'寧汐代燒',why=se===bu?WH_WHY.tie:WH_WHY[rec];
+ const bu=WH.sel.filter(x=>WH_OPTS[x][1]).length,se=WH.sel.length-bu,force=WH.sel.some(x=>[5,6,7,8].includes(x)),rec=!force&&se>bu?'send':'burn',oth=rec==='send'?'burn':'send';
+ const nm=k=>k==='send'?'實際商品寄送':'寧汐代燒',why=force?WH_WHY.burn:se===bu?WH_WHY.tie:WH_WHY[rec];
  return page('m_wayh_'+type,'那麼寧汐推薦你',`<div class="note-box" style="text-align:center;font-size:17px;line-height:1.7;padding:22px 16px">「<b>${nm(rec)}</b>」<br>最適合你噢🕯️</div><div class="why-box"><div class="why-t">💡 為什麼推薦這個呢？</div>${why}</div><button class="btn" onclick="cartWay('${type}','${rec}')">選擇「${nm(rec)}」</button><button class="btn ghost" style="margin-top:12px" onclick="cartWay('${type}','${oth}')">選擇「${nm(oth)}」</button>`);}
 function cartQty(type,k,sz,d){const c=CART[type],key=k+'|'+sz;c.q[key]=Math.max(0,Math.min(99,(c.q[key]||0)+d));
  const el=document.querySelector(`.qn[data-key="${key}"]`);if(el){el.textContent=c.q[key];el.closest('.crow').classList.toggle('has',SIZES.some(([z])=>(c.q[k+'|'+z]||0)>0));}
@@ -773,7 +782,19 @@ function askSub(c,x){S(TEXT).ask={cat:c,key:ASK_SUB[c][x][0],label:ASK_SUB[c][x]
 const ST={};
 function S(i){return ST[i]||(ST[i]={plan:null,qty:1,date:0,f:{},chk:false,sent:false});}
 let homeSel=null;
+const SLOT_LINK='https://calendar.app.google/M7AihHrst7U4yogW7';
+const SLOT_EMBED='https://calendar.google.com/calendar/appointments/schedules/AcZssZ0YT2bYPAB8DCw7SCMIliNhnfUuUGvhO9jY3F2zY7PCBu28KBrjVvlH4_qRJ06vdfRTPCaqBktT?gv=true';
+const SLOT_OPTS=['時段我都沒有問題噢🥰！','我已經跟寧汐喬好時段嘍😁～'];
+function slotHTML(i){const st=S(i);
+ return `<div class="slotbox"><div class="slot-t">🗓 確定有符合自己的時段嗎？</div><p class="hint" style="margin:0 0 8px">先看看預約表有沒有你可以的時段噢！～要<b>匯款後</b>，寧汐才會再給你預約表，讓你預約並保留時段。</p><div class="warn-line" style="margin:0 0 10px">⚠️ 如果預約後無故取消、放鴿子未出現，需酌收違約費 400 元台幣，並不予退費</div><button type="button" class="btn ghost sm" onclick="openSlots()">我再次確認一下時段好了🥺</button><p class="hint" style="margin:14px 0 0">請先選擇下面其中一個，才能繼續填資料噢～</p>${SLOT_OPTS.map((c,x)=>`<button type="button" class="rush ${st.f.slot===c?'on':''}" data-c="slot" onclick="slotPick(${i},${x})">${esc(c)}</button>`).join('')}</div>`;}
+function slotPick(i,x){S(i).f.slot=SLOT_OPTS[x];document.querySelectorAll('.rush[data-c="slot"]').forEach((b,y)=>b.classList.toggle('on',y===x));const v=$('vform');if(v){v.classList.remove('vlock');}formCheck(i);}
+function openSlots(){let sh=$('sl-sheet');
+ if(!sh){sh=document.createElement('div');sh.id='sl-sheet';sh.innerHTML=`<div class="sh-bg" onclick="closeSlots()"></div><div class="sh-panel" role="dialog" aria-label="語音占卜預約表"><div class="sh-grab"></div><div class="sh-hd"><span>🗓 語音占卜預約表</span><button type="button" onclick="closeSlots()">收合 ▾</button></div><p class="hint" style="margin:0 0 12px">先看看有沒有你可以的時段噢！～這裡是預覽目前的空檔，<b>請先不要自己預約</b>。匯款後，寧汐會再給你預約表，讓你預約並保留時段。看完收合就能繼續填資料嘍！</p><iframe class="sl-frame" title="語音占卜預約表" loading="lazy"></iframe><a class="btn ghost sm" href="${SLOT_LINK}" target="_blank" rel="noopener" style="margin-top:10px">↗ 預約表沒有顯示？在新分頁開啟看看</a><button type="button" class="btn line" style="margin-top:10px" onclick="slotLine()"><span>沒有合適的時段，想先跟寧汐討論</span></button></div>`;document.body.appendChild(sh);sh.querySelector('iframe').src=SLOT_EMBED;}
+ document.body.classList.add('sheet-open');requestAnimationFrame(()=>requestAnimationFrame(()=>sh.classList.add('open')));}
+function closeSlots(){const sh=$('sl-sheet');if(sh)sh.classList.remove('open');document.body.classList.remove('sheet-open');}
+function slotLine(){lineGo('🔮 寧汐塔羅｜語音塔羅諮詢\n我看了預約表，沒有合適的時段，想先跟寧汐討論～');}
 function go(v){
+  closeSlots();
   if((v==='home'||v==='m_text')&&ST[TEXT]&&ST[TEXT].ask&&ST[TEXT].ask.auto)ST[TEXT].ask=null;
   const m=$('main');
   if(v==='home')m.innerHTML=homeHTML();
@@ -846,6 +867,7 @@ function step1(i){
   if(st.lines)return cartStep1(i);
   let h=`<section class="view"><button class="backlink" onclick="go('${st.back||'home'}')">← ${st.back?'返回上一層':'回首頁'}</button>${stepsBar(1)}<div class="sec" style="padding-top:22px"><div class="sec-head"><span class="tag">${esc(s.en||'SERVICE')} ｜ ${esc(s.name)}</span><h2>${esc(s.stepTitle||'選擇方案')}</h2>${s.desc?`<p class="hint">${esc(s.desc)}</p>`:''}</div>`;
   if(s.type==='ritual'&&s.moon)h+=moonHeroHTML();
+  if(s.type==='live')h+=`<button type="button" class="btn ghost" style="margin:0 0 6px" onclick="openSlots()">🗓 先查看可預約的時段</button><p class="hint" style="margin:0 0 14px">先看看有沒有你可以的時間噢！～要匯款後，寧汐才會再給你預約表，讓你預約並保留時段。</p>`;
   h+=s.plans.map((p,k)=>st.only&&st.plan!==k?'':`<div class="opt ${st.plan===k?'sel':''}" onclick="pickPlan(${i},${k})">${p.tag?`<span class="badge top">${esc(p.tag)}</span>`:''}<div class="on-t">${esc(p.name)}${(s.anims||[]).includes('tarot')&&p.cards?`<span class="badge">抽 ${cl(+p.cards)} 張牌</span>`:''}</div>${p.desc?`<div class="on-d">${esc(p.desc)}</div>`:''}<div class="on-p">${fmt(p.price)}${s.type==='ritual'&&s.qty?'<small style="font-size:12px;color:var(--mute)"> ／份</small>':(s.id==='y9j12s8'?'<small style="font-size:12px;color:var(--mute)"> / 題</small>':'')}</div></div>${st.plan===k?animBox(i,p):''}`).join('');
   if(s.type==='ritual'&&s.qty&&st.plan!=null)h+=`<div class="qtyrow"><span style="font-size:13.5px;font-weight:500">數量</span><div class="stepper"><button onclick="chQty(${i},-1)">−</button><span class="qn">${st.qty}</span><button onclick="chQty(${i},1)">＋</button></div></div>`;
   if(s.type==='ritual'&&s.moon)h+=`<div class="sec" style="padding-top:22px"><div class="sec-head"><span class="tag">選擇吉日</span><p class="hint">新月與滿月都是吉日，選最近、最順的日子即可。</p></div><div class="dates">${datesHTML(i)}</div><div class="swipe">← 左右滑動看更多吉日 →</div></div>`;
@@ -876,16 +898,16 @@ function fieldsOf(i){
   const contact={k:'contact',l:'你的 LINE ID 或手機號碼',req:1,tip:`${B.short||'我'}收到後會用 LINE 聯絡你。LINE ID 在 LINE「主頁 → 設定 → 個人檔案」可以看到；沒有設定 ID 就填手機號碼。`,ph:'例：xiaomei123 或 0912-345-678'};
   if(s.type==='reading'){
     F.push({k:'name',l:'姓名或綽號',req:1},{k:'gender',l:'性別、星座',req:1,ph:'例：女、天蠍座'},contact);
-    if((s.anims||[]).includes('tarot')){const n=+(plan(i)||{}).cards||3;F.push({k:'nums',l:`你選的 ${cl(n)} 個數字（1～78）`,req:1,ph:'例：7、23、56',tip:'照上一步的抽牌步驟，默想問題後寫下數字'});}
+    if((s.anims||[]).includes('tarot')){const n=+(plan(i)||{}).cards||3;const N=n>3?7:3;F.push({k:'nums',l:`你選的 ${N} 個數字（1～78）`,req:1,numN:N,ph:N>3?'例：7、23、56、12、40、68、31':'例：7、23、56',tip:'照上一步的抽牌步驟，默想問題後寫下數字。⚠️ 不可填 0 或超過 78 的數字，數字也不能重複噢！'});}
     if(s.birth)F.push({k:'birth',l:'出生年月日',req:1,ph:'國曆，例：1995/03/15'},{k:'btime',l:'出生時間',ph:'例：14:30，不知道可留空'},{k:'bplace',l:'出生地點',ph:'例：台中市'});
     F.push({k:'bg',l:'事情的經過／阻礙',req:1,ta:1},{k:'qscope',l:'想問的時間範圍',req:1,choice:QSCOPE},{k:'q',l:'想知道什麼未來方向',req:1,ta:1,pre:1,ph:'例：我想問未來半年能不能繼續發展、我想知道他現在對這段關係的想法？'});
     const A=i===TEXT?(S(i).ask||{}):null;
     if(s.love&&(!A||(A.cat==='love'&&A.key!=='single')))F.push({sub:'💕 感情補充題問區',small:'沒有對象可不填'},{k:'pname',l:'對象姓名或綽號'},{k:'pgender',l:'對象性別、星座'},{k:'pstatus',l:'目前感情狀況',sel:['單身','暗戀中','曖昧中','交往中','分手／復合考慮中']});
     if(s.work&&(!A||A.cat==='work'))F.push({sub:'💼 工作補充題問區',small:'非工作題不用填'},{k:'job',l:'工作性質、行業'},{k:'exp',l:'工作年資'});
   }else if(s.type==='live'){
-    F.push({k:'name',l:'姓名',req:1},contact);
+    F.push({k:'slot',l:'時段確認',req:1,slot:1,choice:SLOT_OPTS},{k:'name',l:'姓名',req:1},contact);
     if(s.birth)F.push({k:'birth',l:'出生年月日',req:1,ph:'國曆，例：1995/03/15'},{k:'btime',l:'出生時間',req:1,ph:'例：14:30（越準越好）'},{k:'bplace',l:'出生地點',req:1,ph:'例：台中市'});
-    F.push({k:'q',l:'想諮詢的方向',req:1,ta:1,ph:'例：感情、工作轉換、今年整體運勢…'});
+    F.push({k:'q',l:'想諮詢的方向',req:1,ta:1,ph:'例：感情、工作轉換、未來半年運勢…'});
   }else{
     F.push({k:'me',l:'我的姓名 & 生日',req:1,ph:'例：王小明 1990/03/15'},contact);if(needTarget(i))F.push({k:'you',l:'對方姓名 & 生日',ph:'可留空'},{k:'feat',l:'對方特徵',ta:1,ph:'外型、個性、你們目前的關係狀態…'});F.push({k:'wish',l:'心願',req:1,ta:1,tip:'用「肯定句」寫出想實現的結果，像它已經發生一樣',warn:'記得是要可以完成的願望！\n❌不可天馬行空、開玩笑、不可能實現的願望',ph:'例：我和○○順利復合，感情穩定升溫'});
   }
@@ -902,6 +924,7 @@ function step2(i){
   if(i===TEXT&&st.ask&&st.ask.auto)h+=`<div class="why-box" style="margin-top:0">📌 已帶入你剛選的狀況：<b>${esc(ASK_NAME[st.ask.cat]+(st.ask.label?'｜'+st.ask.label:''))}</b><br><a href="#" style="color:var(--acc);font-size:13px" onclick="go('m_ask');return false">想改？重新選擇</a></div>`;
   if(i===TEXT)h+=rushHTML(i);
   h+=fieldsOf(i).map(f=>{
+    if(f.slot)return slotHTML(i)+`<div id="vform" class="${st.f.slot?'':'vlock'}">`;
     if(f.rem)return `<label class="chkrow" style="margin-top:12px"><input type="checkbox" ${st[MEM[f.rem].flag]?'checked':''} onchange="memTog(${i},this.checked,'${f.rem}')"><span>${f.rem==='ship'?'記住我的取貨資料，下次預約帶入':'記住我的資料，下次預約帶入資料'}<br><small style="color:var(--mute);font-size:11.5px">只會存在你這支手機的瀏覽器裡，取消勾選就會清除</small></span></label>`;
     if(f.sub)return `<div class="form-sub">${esc(f.sub)}${f.small?`<small>${esc(f.small)}</small>`:''}</div>`;
     const v=esc(st.f[f.k]||''),lab=`<label>${esc(f.l)}${f.req?'<span class="req">必填</span>':'<span class="opt-t">選填</span>'}</label>${f.tip?`<div class="tip">${esc(f.tip)}</div>`:''}${f.warn?`<div class="warn-line" style="margin:0 0 8px">${esc(f.warn).replace(/\n/g,'<br>')}</div>`:''}`;
@@ -910,8 +933,9 @@ function step2(i){
     if(f.sel)return `<div class="field">${lab}<select onchange="setF(${i},'${f.k}',this.value)"><option value="">請選擇</option>${f.sel.map(o=>`<option ${st.f[f.k]===o?'selected':''}>${esc(o)}</option>`).join('')}</select></div>`;
     if(f.pre)return `<div class="field">${lab}<div class="qbox"><div class="qpre" id="q-pre" style="${qPre(i)?'':'display:none'}">${esc(qPre(i))}</div><textarea ${on} placeholder="${esc(f.ph||'')}">${v}</textarea></div></div>`;
     if(f.ta)return `<div class="field">${lab}<textarea ${on} placeholder="${esc(f.ph||'')}">${v}</textarea></div>`;
-    return `<div class="field">${lab}<input ${on} value="${v}" placeholder="${esc(f.ph||'')}"></div>`;
+    return `<div class="field">${lab}<input ${on} value="${v}" placeholder="${esc(f.ph||'')}">${f.numN?'<div class="nums-err" id="nums-err" style="display:none"></div>':''}</div>`;
   }).join('');
+  if(fieldsOf(i).some(f=>f.slot))h+='</div>';
   h+=PRIV+`<button class="btn" id="f-next" style="margin-top:14px" onclick="go('${i}-3')" disabled>請填完必填欄位</button></div></section>`;
   return h;
 }
@@ -924,8 +948,14 @@ function qPre(i){const v=S(i).f.qscope;return v?'我想要問'+v+'：':'';}
 function qPreUpd(i){const e=$('q-pre');if(!e)return;const t=qPre(i);e.textContent=t;e.style.display=t?'':'none';}
 function setF(i,k,v){S(i).f[k]=v;Object.keys(MEM).forEach(g=>{if(MEM[g].keys.includes(k)&&S(i)[MEM[g].flag])memSave(i,g);});formCheck(i);}
 function setC(i,k,x){const f=fieldsOf(i).find(q=>q.k===k);S(i).f[k]=f.choice[x];document.querySelectorAll(`.rush[data-c="${k}"]`).forEach((b,y)=>b.classList.toggle('on',y===x));if(k==='qscope')qPreUpd(i);formCheck(i);}
-function formMissing(i){const st=S(i);const m=fieldsOf(i).find(f=>f.req&&!String(st.f[f.k]||'').trim());return m?m.l:'';}
-function formCheck(i){const b=$('f-next');if(!b)return;const m=formMissing(i);b.disabled=!!m;b.textContent=m?`請填寫「${m}」`:'下一步：匯款與送出 →';}
+function numCheck(v,N){const a=String(v||'').match(/\d+/g)||[];if(!a.length)return '';const n=a.map(Number);
+ if(n.some(x=>x<1||x>78))return '數字只能填 1～78，不可以填 0 或超過 78 的數字噢';
+ if(new Set(n).size!==n.length)return '數字不可以重複噢';
+ if(n.length<N)return `要填滿 ${N} 個數字，目前 ${n.length} 個，還差 ${N-n.length} 個`;
+ if(n.length>N)return `只要填 ${N} 個數字，目前填了 ${n.length} 個`;return '';}
+function numsHint(i){const e=$('nums-err');if(!e)return;const nf=fieldsOf(i).find(f=>f.numN);const m=nf?numCheck(S(i).f.nums,nf.numN):'';e.textContent=m;e.style.display=m?'':'none';}
+function formMissing(i){const st=S(i);const F=fieldsOf(i);const m=F.find(f=>f.req&&!String(st.f[f.k]||'').trim());if(m)return m.l;const nf=F.find(f=>f.numN);if(nf){const e=numCheck(st.f.nums,nf.numN);if(e)return '!'+e;}return '';}
+function formCheck(i){const b=$('f-next');if(!b)return;const m=formMissing(i);b.disabled=!!m;b.textContent=m?(m[0]==='!'?m.slice(1):`請填寫「${m}」`):'下一步：匯款與送出 →';numsHint(i);}
 
 /* 第 3 步：匯款與送出 */
 function step3(i){
