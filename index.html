@@ -180,6 +180,11 @@ body.hero-center .hero .steps{justify-content:center}
 .qbox textarea{border:0!important;border-radius:0!important;min-height:90px}
 .qbox textarea::placeholder{color:#b3adad}
 .qpre{padding:11px 13px 0;font-size:15px;font-weight:700;color:var(--acc);line-height:1.6}
+.ing-i{padding:10px 0;border-top:1px dashed var(--line);font-size:13.5px;line-height:1.85}
+.ing-set{margin:14px 0 2px;padding:6px 10px;background:var(--soft);border-radius:10px;font-size:13.5px;color:var(--acc)}
+.myship{margin:0 0 16px;padding:16px;border:2px solid var(--acc);border-radius:calc(var(--rad)*.9);background:linear-gradient(135deg,#fff,var(--soft))}
+.myship .ms-t{font-family:var(--sans);font-weight:700;color:var(--acc);font-size:16px;margin-bottom:6px}
+.myship p{margin:0 0 12px;font-size:14px;line-height:1.9}
 .form-sub{font-size:14px;font-weight:700;color:var(--acc);margin:28px 0 0;padding-bottom:8px;border-bottom:1px solid var(--line)}
 .form-sub small{font-weight:400;color:var(--mute);font-size:11.5px;margin-left:6px}
 .msgbox{background:#fff;border:1px dashed var(--acc);border-radius:calc(var(--rad)*.8);padding:14px 16px;font-size:13px;color:var(--ink-2);white-space:pre-wrap;line-height:1.85;margin-top:10px;word-break:break-word}
@@ -477,7 +482,7 @@ KINDS.single.push(['好運','🍀','提升好運，迎接順利的機會']);
 [CANDLE.single.send,CANDLE.set.send].forEach(i=>{const v=SVCS[i];if(v){v.ship=60;v.extraQ='';}});
 const MIN_SINGLE=1200;
 const minQ=(i,n)=>{const p=SVCS[i]&&SVCS[i].plans[n];return (p&&(i===CANDLE.single.send||i===CANDLE.single.burn))?Math.ceil(MIN_SINGLE/p.price):1;};
-const COD=`<div class="note-box">想要貨到付款嗎？請用賣貨便下單<br><a href="https://myship.7-11.com.tw/general/detail/GM2611179775182" target="_blank" rel="noopener">前往 7-11 賣貨便下單</a></div>`;
+const COD=`<div class="note-box" style="border:1px solid var(--acc);color:var(--ink);font-weight:500;font-size:13.5px">🛒 <b>想要貨到付款嗎？</b>請用賣貨便下單<br><a href="https://myship.7-11.com.tw/general/detail/GM2611179775182" target="_blank" rel="noopener">前往 7-11 賣貨便下單</a></div>`;
 let pickSize=null,pickWay=null,pickQty=1;
 const label=(type,k)=>type==='single'?KINDS.single[k][0]:KINDS.set[k][2];
 function findPlan(type,k,size,way){const i=CANDLE[type][way];if(i<0)return null;
@@ -519,7 +524,7 @@ function menuHTML(v){
   (TEXT>=0?card("go('m_text')",'🔮 文字占卜','離線文字占卜，不用同時在線，72小時內上傳解析',from(low([TEXT])),'text'):'')+
   (VOICE>=0?card(`openPlan(${VOICE},null)`,'✦ 語音通話占卜','即時語音通話，邊抽牌邊討論',from(low([VOICE])),'voice'):'')+'<button class="btn ghost" style="margin-top:4px" onclick="go(\'m_help2\')">我不知道怎麼選...寧汐幫我🥺</button>'+faqHTML('tarot'));
  if(name==='text'&&TEXT>=0)return page('m_tarot','文字占卜',SVCS[TEXT].plans.map((p,n)=>card(`openPlan(${TEXT},${n})`,esc(p.name)+(p.tag?`<span class="badge">${esc(p.tag)}</span>`:''),`抽 ${cl(+p.cards||3)} 張牌\n${esc(p.desc||'')}`,fmt(p.price)+' / 題',(+p.cards||3)>3?'deep':'simple')).join('')+'<button class="btn ghost" style="margin-top:6px" onclick="go(\'m_help\')">我不知道怎麼選，寧汐幫幫我🥹</button>'+faqHTML('tarot'));
- if(name==='candle')return page('home','魔法蠟燭',FLOW_STD+card("go('m_way_single')",'🕯️ 單顆蠟燭','感情、豐盛、淨化、退散、好運，可混搭多顆','','single')+card("go('m_way_set')",'🕯️🕯️ 套組蠟燭','兩款配方組合，可混搭多組','','set')+'<button class="btn ghost" style="margin-top:4px" onclick="H3.sel=[];go(\'m_help3\')">我沒買過蠟燭該怎麼選呢？🥹</button>'+faqHTML('candle'));
+ if(name==='candle')return page('home','魔法蠟燭',FLOW_STD+card("go('m_way_single')",'🕯️ 單顆蠟燭','感情、豐盛、淨化、退散、好運，可混搭多顆\n（有低消，賣貨便無低消）','','single')+card("go('m_way_set')",'🕯️🕯️ 套組蠟燭','兩款配方組合，可混搭多組','','set')+'<button class="btn ghost" style="margin-top:4px" onclick="H3.sel=[];go(\'m_help3\')">我沒買過蠟燭該怎麼選呢？🥹</button>'+faqHTML('candle'));
  if(name==='plan')return planPage();
  if(name==='planhi')return planHiPage(+type);
  if(name==='plancustom')return PLAN.q==null?planPage():planCustomPage();
@@ -560,6 +565,19 @@ function openPlan(i,n,q){const st=S(i);if(st.plan!==n)st.sent=false;st.plan=n;st
 
 /* ═════════ 蠟燭訂購頁（可混搭） ═════════ */
 const CART={single:{way:null,q:{}},set:{way:null,q:{}}};
+const CINFO={
+ '感情':{e:'❤️',herb:'薰衣草、芍藥、茉莉',oil:'真正薰衣草、玫瑰天竺葵、初戀香精',cry:'草莓晶',scent:'薰衣草的柔和花香，搭配玫瑰天竺葵的甜美玫瑰感，再加上初戀香精的甜甜氣息，溫柔又浪漫～'},
+ '豐盛':{e:'🪙',herb:'廣藿香、五指草',oil:'廣藿香、甜橙、檜木',cry:'黃水晶',scent:'廣藿香的沉穩木質香，搭配甜橙的清甜果香和檜木的森林氣息，溫暖又有安定感～'},
+ '淨化':{e:'🌱',herb:'鼠尾草、檸檬香茅、迷迭香',oil:'迷迭香、尤加利、快樂鼠尾草',cry:'白水晶',scent:'迷迭香和尤加利的清新草本香，帶一點快樂鼠尾草的柔和氣息，清爽又乾淨～'},
+ '退散':{e:'🛡️',herb:'迷迭香',oil:'迷迭香、尤加利',cry:'黑水晶',scent:'迷迭香和尤加利的清新草本香，清爽提神、乾淨俐落～'},
+ '好運':{e:'🍀',herb:'紫花苜蓿、薰衣草',oil:'馬郁蘭、綠薄荷',cry:'紫水晶',scent:'馬郁蘭的溫和草本香，搭配綠薄荷的清涼感，清新又有精神～'}};
+const SETCOMP=[['淨化','感情'],['感情','好運'],['豐盛','好運'],['淨化','退散']];
+function ingItem(n){const c=CINFO[n];return `<div class="ing-i"><b>${c.e} ${n}配方</b><br>藥草：${c.herb}<br>精油：${c.oil}<br>水晶：${c.cry}<br>香味：${c.scent}</div>`;}
+function ingredHTML(type){
+ let b;
+ if(type==='single')b=KINDS.single.map(x=>ingItem(x[0])).join('');
+ else b=KINDS.set.map((x,k)=>`<div class="ing-set"><b>${x[1]} ${x[2]}</b>（${SETCOMP[k].join('＋')}）</div>`+SETCOMP[k].map(ingItem).join('')).join('');
+ return `<div class="faq" style="margin:14px 0 12px"><details><summary>🌿 蠟燭成分與香味（點開看看）</summary><div class="faq-a"><p style="margin:0 0 8px">蠟燭基底都是<b>純植物大豆蠟</b>噢！</p>${b}</div></details></div>`;}
 const SIZES=[['50ml','小顆 50ml'],['100ml','大顆 100ml']];
 const KIMG={single:['love','rich','clean','ward','luck'],set:['back','bloom','rich','ward']};
 const SETDESC=['淨化阻礙，重新連結感情','戀愛招募，桃花快快來','財神偏愛，富貴降臨','小人退散，清淨自在'];
@@ -572,7 +590,7 @@ function orderBody(type){
  const c=CART[type],way=c.way;
  let h=`<p class="hint">目前方式：<b>${way==='burn'?'寧汐代燒':'實際商品寄送'}</b>　<a href="#" style="color:var(--acc)" onclick="go('m_way_${type}');return false">重新選擇</a></p>`;
  if(way)h+=`<div class="gal">${GAL[way].map(x=>`<img src="${IMG[x]}" alt="蠟燭實品示意">`).join('')}</div><p class="hint">照片為示意，實際外觀依配方而不同</p>`;
- h+='<p class="hint">再選擇口味與數量，可以混搭</p>';
+ h+=ingredHTML(type)+'<p class="hint">再選擇口味與數量，可以混搭</p>';
  h+=KINDS[type].map((x,k)=>{
   const im=KIMG[type][k],title=type==='single'?`${x[1]} ${x[0]}`:`${x[1]} ${x[2]}`,desc=type==='single'?x[2]:`${SETDESC[k]}<br><b>內含兩顆：${SETHAS[k]}</b>`;
   const has=SIZES.some(([sz])=>(c.q[k+'|'+sz]||0)>0);
@@ -592,9 +610,10 @@ function cartSumHTML(type){
  return h+`<button class="btn" ${dis?'disabled':`onclick="cartNext('${type}')"`}>${!c.way?'請先選擇方式':!n?'請選擇蠟燭與數量':low?`還差 ${fmt(MIN_SINGLE-sub)} 達低消`:'下一步：確認訂單 →'}</button>`;
 }
 function cartWay(type,v){CART[type].way=v;go('m_order_'+type);}
+const MYSHIP=`<div class="myship"><div class="ms-t">🛒 不想被低消限制？</div><p>可以直接到 7-11 賣貨便下單噢！<br>✅ <b>賣貨便沒有低消</b>　🚚 <b>運費 NT$38</b><br>⚠️ 賣貨便<b>只限定貨到付款</b></p><a class="btn" href="https://myship.7-11.com.tw/general/detail/GM2611179775182" target="_blank" rel="noopener">前往 7-11 賣貨便下單 →</a></div>`;
 function wayPage(type){const way=CART[type].way;
  const wopt=(v,t,m)=>`<div class="opt ph ${way===v?'sel':''}" onclick="cartWay('${type}','${v}')"><span class="pic" style="background-image:url(${IMG[m]})"></span><div class="on-t">${t}</div></div>`;
- return page('m_candle',type==='single'?'單顆蠟燭':'套組蠟燭','<p class="hint">先選擇方式，再選口味</p>'+wopt('burn','寧汐代燒','mburn')+wopt('send','實際商品寄送','msend')+`<button class="btn ghost" style="margin-top:6px" onclick="WH.sel=[];go('m_wayh_${type}')">我沒燒過蠟燭...不知道怎麼選🥺</button>`);}
+ return page('m_candle',type==='single'?'單顆蠟燭':'套組蠟燭',(type==='single'?MYSHIP:'')+'<p class="hint">先選擇方式，再選口味</p>'+wopt('burn','寧汐代燒','mburn')+wopt('send','實際商品寄送','msend')+`<button class="btn ghost" style="margin-top:6px" onclick="WH.sel=[];go('m_wayh_${type}')">我沒燒過蠟燭...不知道怎麼選🥺</button>`);}
 /* 單顆 vs 套組 幫我選 */
 const H3_OPTS=[['想要不同的蠟燭都體驗看看',0],['我想要大小顆自由搭配',0],['我有很多不同方面類型的願望',0],['我想先體驗看看',0],['我喜歡划算一點',1],['我想要一次把我的願望加成效果最大',1],['我想要拿回來就無腦燒不用自己搭配',1]];
 const H3={sel:[]};
@@ -834,7 +853,7 @@ function homeHTML(){
   if(!SVCS.length)h+='<p class="note-box">目前沒有開放的服務。</p>';
   if(TEXT>=0||VOICE>=0)h+=card("go('m_tarot')",'🔮 塔羅占卜','文字占卜或語音通話占卜，感情、工作、財運都可以問',from(low([TEXT,VOICE])),'tarot',true);
 const candles=[CANDLE.single.send,CANDLE.single.burn,CANDLE.set.send,CANDLE.set.burn];
-if(candles.some(i=>i>=0))h+=card("go('m_candle')",'🕯️ 魔法蠟燭','單顆或套組，可選寧汐代燒或實際商品寄送',from(low(candles)),'candle',true);
+if(candles.some(i=>i>=0))h+=card("go('m_candle')",'🕯️ 魔法蠟燭','單顆或套組，可選寧汐代燒或實際商品寄送',from(low(candles))+' <small style="font-size:11px;color:var(--mute);margin-left:4px">（單顆有低消）</small>','candle',true);
 h+=card("go('m_plan')",'🌷 寧汐・專屬陪伴計劃','30 天陪你把感情慢慢理清：占卜、語音、蠟燭、訊息陪伴，內容可客製','NT$ <b>3,980</b> / 30 天・預約制','plan',true);
 h+=card("location.href='https://winnie960810w-droid.github.io/Versilia.CRYSTAL/'",'💎 客製生命靈數水晶手鍊','依你的生命靈數客製專屬手鍊','','crystal',true);
 if(B.avatar||B.about)h+=`<div class="sec"><div class="sec-head"><span class="tag">ABOUT ｜ 關於${esc(B.short||'我')}</span></div><div class="about">${B.avatar?`<img src="${B.avatar}" alt="">`:''}<div><div class="n">${esc(B.aboutName||B.brand)}</div><div class="d">${esc(B.about||'')}</div></div></div></div>`;
