@@ -511,12 +511,18 @@ function menuHTML(v){
   (TEXT>=0?card("go('m_text')",'🔮 文字占卜','離線文字占卜，不用同時在線，72小時內上傳解析',from(low([TEXT])),'text'):'')+
   (VOICE>=0?card(`openPlan(${VOICE},null)`,'✦ 語音通話占卜','即時語音通話，邊抽牌邊討論',from(low([VOICE])),'voice'):'')+'<button class="btn ghost" style="margin-top:4px" onclick="go(\'m_help2\')">我不知道怎麼選...寧汐幫我🥺</button>'+faqHTML('tarot'));
  if(name==='text'&&TEXT>=0)return page('m_tarot','文字占卜',SVCS[TEXT].plans.map((p,n)=>card(`openPlan(${TEXT},${n})`,esc(p.name)+(p.tag?`<span class="badge">${esc(p.tag)}</span>`:''),`抽 ${cl(+p.cards||3)} 張牌\n${esc(p.desc||'')}`,fmt(p.price)+' / 題',(+p.cards||3)>3?'deep':'simple')).join('')+'<button class="btn ghost" style="margin-top:6px" onclick="go(\'m_help\')">我不知道怎麼選，寧汐幫幫我🥹</button>'+faqHTML('tarot'));
- if(name==='candle')return page('home','魔法蠟燭',FLOW_STD+card("go('m_order_single')",'🕯️ 單顆蠟燭','感情、豐盛、淨化、退散、好運，可混搭多顆','','single')+card("go('m_order_set')",'🕯️🕯️ 套組蠟燭','兩款配方組合，可混搭多組','','set')+faqHTML('candle'));
+ if(name==='candle')return page('home','魔法蠟燭',FLOW_STD+card("go('m_way_single')",'🕯️ 單顆蠟燭','感情、豐盛、淨化、退散、好運，可混搭多顆','','single')+card("go('m_way_set')",'🕯️🕯️ 套組蠟燭','兩款配方組合，可混搭多組','','set')+'<button class="btn ghost" style="margin-top:4px" onclick="H3.sel=[];go(\'m_help3\')">我沒買過蠟燭該怎麼選呢？🥹</button>'+faqHTML('candle'));
  if(name==='plan')return planPage();
  if(name==='planhi')return planHiPage(+type);
  if(name==='plancustom')return PLAN.q==null?planPage():planCustomPage();
  if(name==='planform')return PLAN.q==null?planPage():planFormPage();
- if(name==='order'&&KINDS[type])return page('m_candle',type==='single'?'單顆蠟燭':'套組蠟燭',orderBody(type)+'<div id="cart-sum">'+cartSumHTML(type)+'</div>');
+ if(name==='help3')return help3Page();
+ if(name==='help3r')return help3RPage();
+ if(name==='way'&&KINDS[type])return wayPage(type);
+ if(name==='wayh'&&KINDS[type])return wayHelpPage(type);
+ if(name==='wayr'&&KINDS[type])return wayRPage(type);
+ if(name==='order'&&KINDS[type]&&!CART[type].way)return wayPage(type);
+ if(name==='order'&&KINDS[type])return page('m_way_'+type,type==='single'?'單顆蠟燭':'套組蠟燭',orderBody(type)+'<div id="cart-sum">'+cartSumHTML(type)+'</div>');
  return homeHTML();
 }
 function openBuy(type,k){pickSize=pickWay=null;pickQty=1;go(`m_buy_${type}_${k}`);}
@@ -556,8 +562,7 @@ function cartLines(type){const c=CART[type],out=[];if(!c.way)return out;
 function cartSub(type){return cartLines(type).reduce((a,l)=>a+(+SVCS[l.i].plans[l.n].price||0)*l.q,0);}
 function orderBody(type){
  const c=CART[type],way=c.way;
- const wopt=(v,t,m)=>`<div class="opt ph ${way===v?'sel':''}" onclick="cartWay('${type}','${v}')"><span class="pic" style="background-image:url(${IMG[m]})"></span><div class="on-t">${t}</div></div>`;
- let h='<p class="hint">先選擇方式</p>'+wopt('burn','寧汐代燒','mburn')+wopt('send','實際商品寄送','msend');
+ let h=`<p class="hint">目前方式：<b>${way==='burn'?'寧汐代燒':'實際商品寄送'}</b>　<a href="#" style="color:var(--acc)" onclick="go('m_way_${type}');return false">重新選擇</a></p>`;
  if(way)h+=`<div class="gal">${GAL[way].map(x=>`<img src="${IMG[x]}" alt="蠟燭實品示意">`).join('')}</div><p class="hint">照片為示意，實際外觀依配方而不同</p>`;
  h+='<p class="hint">再選擇口味與數量，可以混搭</p>';
  h+=KINDS[type].map((x,k)=>{
@@ -578,7 +583,36 @@ function cartSumHTML(type){
  const dis=!c.way||!n||low;
  return h+`<button class="btn" ${dis?'disabled':`onclick="cartNext('${type}')"`}>${!c.way?'請先選擇方式':!n?'請選擇蠟燭與數量':low?`還差 ${fmt(MIN_SINGLE-sub)} 達低消`:'下一步：確認訂單 →'}</button>`;
 }
-function cartWay(type,v){CART[type].way=v;$('main').innerHTML=menuHTML('m_order_'+type);}
+function cartWay(type,v){CART[type].way=v;go('m_order_'+type);}
+function wayPage(type){const way=CART[type].way;
+ const wopt=(v,t,m)=>`<div class="opt ph ${way===v?'sel':''}" onclick="cartWay('${type}','${v}')"><span class="pic" style="background-image:url(${IMG[m]})"></span><div class="on-t">${t}</div></div>`;
+ return page('m_candle',type==='single'?'單顆蠟燭':'套組蠟燭','<p class="hint">先選擇方式，再選口味</p>'+wopt('burn','寧汐代燒','mburn')+wopt('send','實際商品寄送','msend')+`<button class="btn ghost" style="margin-top:6px" onclick="WH.sel=[];go('m_wayh_${type}')">我沒燒過蠟燭...不知道怎麼選🥺</button>`);}
+/* 單顆 vs 套組 幫我選 */
+const H3_OPTS=[['想要不同的蠟燭都體驗看看',0],['我想要大小顆自由搭配',0],['我有很多不同方面類型的願望',0],['我想先體驗看看',0],['我喜歡划算一點',1],['我想要一次把我的願望加成效果最大',1],['我想要拿回來就無腦燒不用自己搭配',1]];
+const H3={sel:[]};
+const H3_WHY={single:'<p>因為你想自己搭配、慢慢體驗不同方面的蠟燭噢～單顆蠟燭有感情、豐盛、淨化、退散、好運 5 種配方，大小顆可以自由搭配，也可以混搭很多款，願望比較多的你最適合！</p><p>⚠️ 提醒你，單顆蠟燭有低消噢！每筆訂單要滿 NT$1,200（不含運費）才可以訂購，不同款、不同大小可以自由湊到低消～</p>',
+ set:'<p>因為你想要簡單、划算又有加成的選擇噢～套組每組是兩顆搭配好的蠟燭（例如淨化＋感情），寧汐已經幫你配好了，拿回來直接燒就好，不用自己煩惱怎麼搭配！</p><p>價格也比分開買兩顆單顆更划算一點，而且套組沒有低消，一組就可以訂購嘍～</p>',
+ tie:'<p>你的想法裡，有想自己搭配的部分，也有想要簡單划算的部分噢～這種時候寧汐會建議你從「套組蠟燭」開始，兩顆已經搭配好、沒有低消，先體驗看看，之後想要更多變化，再用單顆自由加購就可以嘍！</p><p>如果你想自己挑配方，單顆蠟燭也可以，只是記得單顆有低消 NT$1,200（不含運費）噢！</p>'};
+function help3Page(){return page('m_candle','單顆還是套組呢？','<p class="hint">可以複選</p>'+H3_OPTS.map((q,x)=>`<button type="button" class="rush ${H3.sel.includes(x)?'on':''}" data-h3="${x}" onclick="help3Tog(${x})">${q[0]}</button>`).join('')+`<button class="btn" id="h3-next" style="margin-top:18px" ${H3.sel.length?'':'disabled'} onclick="go('m_help3r')">${H3.sel.length?'看寧汐的推薦 →':'請先選擇至少一項'}</button>`);}
+function help3Tog(x){const k=H3.sel.indexOf(x);if(k>=0)H3.sel.splice(k,1);else H3.sel.push(x);document.querySelectorAll('.rush[data-h3]').forEach(b=>b.classList.toggle('on',H3.sel.includes(+b.dataset.h3)));const b=$('h3-next');b.disabled=!H3.sel.length;b.textContent=H3.sel.length?'看寧汐的推薦 →':'請先選擇至少一項';}
+function help3RPage(){
+ if(!H3.sel.length)return help3Page();
+ const st=H3.sel.filter(x=>H3_OPTS[x][1]).length,sg=H3.sel.length-st,rec=sg>st?'single':'set',oth=rec==='single'?'set':'single';
+ const nm=k=>k==='single'?'單顆蠟燭':'套組蠟燭',why=sg===st?H3_WHY.tie:H3_WHY[rec];
+ return page('m_help3','那麼寧汐推薦你',`<div class="note-box" style="text-align:center;font-size:17px;line-height:1.7;padding:22px 16px">「<b>${nm(rec)}</b>」<br>最適合你噢🕯️</div><div class="why-box"><div class="why-t">💡 為什麼推薦這個呢？</div>${why}</div><button class="btn" onclick="go('m_way_${rec}')">選擇「${nm(rec)}」</button><button class="btn ghost" style="margin-top:12px" onclick="go('m_way_${oth}')">選擇「${nm(oth)}」</button>`);}
+/* 代燒 vs 寄送 幫我選 */
+const WH_OPTS=[['我本身喜歡香氛蠟燭',0],['我喜歡火焰溫暖的感覺',0],['我喜歡精油香香的味道',0],['我很喜歡、注重儀式感',0],['我想要拿到實體商品比較放心',0],['我所在的環境不能使用明火',1],['我所在的環境不方便燒蠟燭',1],['我怕明火會有危險',1],['我很忙沒有時間顧火顧蠟燭',1],['我有點懶得自己燒',1]];
+const WH={sel:[]};
+const WH_WHY={send:'<p>因為你喜歡親手點燃蠟燭、感受香氣和火光的儀式感，也想實際拿到商品比較安心噢～寄送的蠟燭會寄到你指定的 7-11 門市，收到之後自己點燃許願，整個過程都是屬於你的小儀式！</p><p>⚠️ 先跟你說明：蠟燭一定要<b>用明火點火燃燒</b>，<b>不可以使用融蠟燈</b>噢！另外寄送<b>運費是 NT$60</b>，會加在匯款金額裡～</p>',
+ burn:'<p>因為你的環境或時間比較不方便自己燒蠟燭，或是想要輕鬆一點噢～寧汐代燒是由寧汐幫你燃燒，你不用準備火、不用顧蠟燭，也不用擔心安全問題，只要把願望交給寧汐就好！</p><p>代燒也有完整的回報，會給你燃燒前的確認圖、燃燒中的影片，燃燒後還會幫你解讀火焰狀態與殘蠟，並抽一張牌進行解讀噢～而且代燒不用運費！</p>',
+ tie:'<p>你的想法裡，實體和代燒都有一些噢～寧汐會建議你選「寧汐代燒」，不用自己顧火、也沒有運費，最輕鬆！</p><p>如果你想實際拿到商品、感受儀式感，也可以選實體寄送，記得要<b>用明火點火燃燒</b>、<b>不可使用融蠟燈</b>，運費是 <b>NT$60</b> 噢～</p>'};
+function wayHelpPage(type){return page('m_way_'+type,'寧汐代燒還是實際商品寄送？','<p class="hint">可以複選</p>'+WH_OPTS.map((q,x)=>`<button type="button" class="rush ${WH.sel.includes(x)?'on':''}" data-wh="${x}" onclick="whTog('${type}',${x})">${q[0]}</button>`).join('')+`<button class="btn" id="wh-next" style="margin-top:18px" ${WH.sel.length?'':'disabled'} onclick="go('m_wayr_${type}')">${WH.sel.length?'看寧汐的推薦 →':'請先選擇至少一項'}</button>`);}
+function whTog(type,x){const k=WH.sel.indexOf(x);if(k>=0)WH.sel.splice(k,1);else WH.sel.push(x);document.querySelectorAll('.rush[data-wh]').forEach(b=>b.classList.toggle('on',WH.sel.includes(+b.dataset.wh)));const b=$('wh-next');b.disabled=!WH.sel.length;b.textContent=WH.sel.length?'看寧汐的推薦 →':'請先選擇至少一項';}
+function wayRPage(type){
+ if(!WH.sel.length)return wayHelpPage(type);
+ const bu=WH.sel.filter(x=>WH_OPTS[x][1]).length,se=WH.sel.length-bu,rec=se>bu?'send':'burn',oth=rec==='send'?'burn':'send';
+ const nm=k=>k==='send'?'實際商品寄送':'寧汐代燒',why=se===bu?WH_WHY.tie:WH_WHY[rec];
+ return page('m_wayh_'+type,'那麼寧汐推薦你',`<div class="note-box" style="text-align:center;font-size:17px;line-height:1.7;padding:22px 16px">「<b>${nm(rec)}</b>」<br>最適合你噢🕯️</div><div class="why-box"><div class="why-t">💡 為什麼推薦這個呢？</div>${why}</div><button class="btn" onclick="cartWay('${type}','${rec}')">選擇「${nm(rec)}」</button><button class="btn ghost" style="margin-top:12px" onclick="cartWay('${type}','${oth}')">選擇「${nm(oth)}」</button>`);}
 function cartQty(type,k,sz,d){const c=CART[type],key=k+'|'+sz;c.q[key]=Math.max(0,Math.min(99,(c.q[key]||0)+d));
  const el=document.querySelector(`.qn[data-key="${key}"]`);if(el){el.textContent=c.q[key];el.closest('.crow').classList.toggle('has',SIZES.some(([z])=>(c.q[k+'|'+z]||0)>0));}
  $('cart-sum').innerHTML=cartSumHTML(type);}
@@ -855,20 +889,20 @@ function fieldsOf(i){
   }else{
     F.push({k:'me',l:'我的姓名 & 生日',req:1,ph:'例：王小明 1990/03/15'},contact);if(needTarget(i))F.push({k:'you',l:'對方姓名 & 生日',ph:'可留空'},{k:'feat',l:'對方特徵',ta:1,ph:'外型、個性、你們目前的關係狀態…'});F.push({k:'wish',l:'心願',req:1,ta:1,tip:'用「肯定句」寫出想實現的結果，像它已經發生一樣',warn:'記得是要可以完成的願望！\n❌不可天馬行空、開玩笑、不可能實現的願望',ph:'例：我和○○順利復合，感情穩定升溫'});
   }
-  if(s.ship)F.push({sub:'📦 7-11 取貨資料',small:'運費 NT$60'},{k:'rname',l:'領貨姓名',req:1},{k:'rphone',l:'領貨電話',req:1,ph:'例：0912-345-678'},{k:'store',l:'7-11 取件門市',req:1,ph:'例：○○門市'});
+  if(s.ship)F.push({sub:'📦 7-11 取貨資料',small:'運費 NT$60'},{k:'rname',l:'領貨姓名',req:1},{k:'rphone',l:'領貨電話',req:1,ph:'例：0912-345-678'},{k:'store',l:'7-11 取件門市',req:1,ph:'例：○○門市'},{rem:'ship'});
   if(i===TEXT)F.push({sub:'💬 回覆偏好'},{k:'night',l:'可以接受寧汐半夜傳解析嗎？',req:1,choice:['🌙可以半夜傳！我不怕打擾','☀️我休息了，請排程到早上']},{k:'style',l:'希望解讀風格',req:1,choice:['我需要溫柔委婉一點🥹','我要超級直接，我需要被點醒！']});
   else if(s.extraQ)F.push({k:'extra',l:s.extraQ,ta:1});
-  const ci=F.findIndex(f=>f.k==='contact');if(ci>=0)F.splice(ci+1,0,{rem:1});
+  const ci=F.findIndex(f=>f.k==='contact');if(ci>=0)F.splice(ci+1,0,{rem:'me'});
   return F;
 }
 function step2(i){
   const s=SVCS[i],st=S(i);
-  const mm=memLoad();if(st.rem===undefined&&mm){st.rem=true;MEKEYS.forEach(k=>{if(mm[k]&&!st.f[k])st.f[k]=mm[k];});}
+  Object.keys(MEM).forEach(g=>{const mm=memLoad(g),G=MEM[g];if(st[G.flag]===undefined&&mm){st[G.flag]=true;G.keys.forEach(k=>{if(mm[k]&&!st.f[k])st.f[k]=mm[k];});}});
   let h=`<section class="view"><button class="backlink" onclick="go('${i===TEXT&&st.ask&&st.ask.cat&&!st.ask.auto?askBack():i+'-1'}')">← 上一步</button>${stepsBar(2)}<div class="sec" style="padding-top:22px"><div class="sec-head"><span class="tag">STEP 02 ｜ 填寫資料</span><h2>${esc(s.formTitle||(s.type==='ritual'?'越具體，能量越聚焦':'寫下你想問的事'))}</h2><p class="hint">越詳細，${esc(B.short||'我')}越能幫你看清楚 ✨</p></div>`;
   if(i===TEXT&&st.ask&&st.ask.auto)h+=`<div class="why-box" style="margin-top:0">📌 已帶入你剛選的狀況：<b>${esc(ASK_NAME[st.ask.cat]+(st.ask.label?'｜'+st.ask.label:''))}</b><br><a href="#" style="color:var(--acc);font-size:13px" onclick="go('m_ask');return false">想改？重新選擇</a></div>`;
   if(i===TEXT)h+=rushHTML(i);
   h+=fieldsOf(i).map(f=>{
-    if(f.rem)return `<label class="chkrow" style="margin-top:12px"><input type="checkbox" ${st.rem?'checked':''} onchange="memTog(${i},this.checked)"><span>記住我的資料，下次預約帶入資料<br><small style="color:var(--mute);font-size:11.5px">只會存在你這支手機的瀏覽器裡，取消勾選就會清除</small></span></label>`;
+    if(f.rem)return `<label class="chkrow" style="margin-top:12px"><input type="checkbox" ${st[MEM[f.rem].flag]?'checked':''} onchange="memTog(${i},this.checked,'${f.rem}')"><span>${f.rem==='ship'?'記住我的取貨資料，下次預約帶入':'記住我的資料，下次預約帶入資料'}<br><small style="color:var(--mute);font-size:11.5px">只會存在你這支手機的瀏覽器裡，取消勾選就會清除</small></span></label>`;
     if(f.sub)return `<div class="form-sub">${esc(f.sub)}${f.small?`<small>${esc(f.small)}</small>`:''}</div>`;
     const v=esc(st.f[f.k]||''),lab=`<label>${esc(f.l)}${f.req?'<span class="req">必填</span>':'<span class="opt-t">選填</span>'}</label>${f.tip?`<div class="tip">${esc(f.tip)}</div>`:''}${f.warn?`<div class="warn-line" style="margin:0 0 8px">${esc(f.warn).replace(/\n/g,'<br>')}</div>`:''}`;
     const on=`oninput="setF(${i},'${f.k}',this.value)"`;
@@ -881,14 +915,14 @@ function step2(i){
   h+=PRIV+`<button class="btn" id="f-next" style="margin-top:14px" onclick="go('${i}-3')" disabled>請填完必填欄位</button></div></section>`;
   return h;
 }
-const MEKEYS=['name','gender','contact','me'];
-function memLoad(){try{return JSON.parse(localStorage.getItem('vt_me')||'null');}catch(e){return null;}}
-function memSave(i){const st=S(i);try{if(!st.rem){localStorage.removeItem('vt_me');return;}const o=memLoad()||{};MEKEYS.forEach(k=>{if(k in st.f){if(st.f[k])o[k]=st.f[k];else delete o[k];}});localStorage.setItem('vt_me',JSON.stringify(o));}catch(e){}}
-function memTog(i,on){S(i).rem=on;memSave(i);}
+const MEM={me:{key:'vt_me',keys:['name','gender','contact','me'],flag:'rem'},ship:{key:'vt_ship',keys:['rname','rphone','store'],flag:'remS'}};
+function memLoad(g){try{return JSON.parse(localStorage.getItem(MEM[g].key)||'null');}catch(e){return null;}}
+function memSave(i,g){const G=MEM[g],st=S(i);try{if(!st[G.flag]){localStorage.removeItem(G.key);return;}const o=memLoad(g)||{};G.keys.forEach(k=>{if(k in st.f){if(st.f[k])o[k]=st.f[k];else delete o[k];}});localStorage.setItem(G.key,JSON.stringify(o));}catch(e){}}
+function memTog(i,on,g){S(i)[MEM[g].flag]=on;memSave(i,g);}
 const QSCOPE=['現在正在發生的事','未來3個月的事','未來半年內的事'];
 function qPre(i){const v=S(i).f.qscope;return v?'我想要問'+v+'：':'';}
 function qPreUpd(i){const e=$('q-pre');if(!e)return;const t=qPre(i);e.textContent=t;e.style.display=t?'':'none';}
-function setF(i,k,v){S(i).f[k]=v;if(MEKEYS.includes(k)&&S(i).rem)memSave(i);formCheck(i);}
+function setF(i,k,v){S(i).f[k]=v;Object.keys(MEM).forEach(g=>{if(MEM[g].keys.includes(k)&&S(i)[MEM[g].flag])memSave(i,g);});formCheck(i);}
 function setC(i,k,x){const f=fieldsOf(i).find(q=>q.k===k);S(i).f[k]=f.choice[x];document.querySelectorAll(`.rush[data-c="${k}"]`).forEach((b,y)=>b.classList.toggle('on',y===x));if(k==='qscope')qPreUpd(i);formCheck(i);}
 function formMissing(i){const st=S(i);const m=fieldsOf(i).find(f=>f.req&&!String(st.f[f.k]||'').trim());return m?m.l:'';}
 function formCheck(i){const b=$('f-next');if(!b)return;const m=formMissing(i);b.disabled=!!m;b.textContent=m?`請填寫「${m}」`:'下一步：匯款與送出 →';}
