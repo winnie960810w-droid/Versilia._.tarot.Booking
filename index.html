@@ -174,6 +174,12 @@ body.hero-center .hero .steps{justify-content:center}
 .field textarea{resize:vertical;min-height:90px}
 .field input:focus,.field textarea:focus,.field select:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px var(--soft)}
 .field input::placeholder,.field textarea::placeholder{color:#C2BCC2}
+.warn-line{margin:8px 2px 0;font-size:13px;color:var(--acc);line-height:1.7;font-weight:600}
+.qbox{background:#fff;border:1px solid var(--line);border-radius:calc(var(--rad)*.6);overflow:hidden}
+.qbox:focus-within{border-color:var(--acc)}
+.qbox textarea{border:0!important;border-radius:0!important;min-height:90px}
+.qbox textarea::placeholder{color:#b3adad}
+.qpre{padding:11px 13px 0;font-size:15px;font-weight:700;color:var(--acc);line-height:1.6}
 .form-sub{font-size:14px;font-weight:700;color:var(--acc);margin:28px 0 0;padding-bottom:8px;border-bottom:1px solid var(--line)}
 .form-sub small{font-weight:400;color:var(--mute);font-size:11.5px;margin-left:6px}
 .msgbox{background:#fff;border:1px dashed var(--acc);border-radius:calc(var(--rad)*.8);padding:14px 16px;font-size:13px;color:var(--ink-2);white-space:pre-wrap;line-height:1.85;margin-top:10px;word-break:break-word}
@@ -715,7 +721,9 @@ function help2RPage(){
  const nm=k=>k==='voice'?'語音通話占卜':'文字占卜',why=v===t?H2_WHY.tie:H2_WHY[rec];
  return page('m_help2','那麼寧汐推薦你',`<div class="note-box" style="text-align:center;font-size:17px;line-height:1.7;padding:22px 16px">「<b>${nm(rec)}</b>」<br>最適合你噢🔮</div><div class="why-box"><div class="why-t">💡 為什麼推薦這個呢？</div>${why}</div><button class="btn" onclick="help2Pick('${rec}')">選擇「${nm(rec)}」</button><button class="btn ghost" style="margin-top:12px" onclick="help2Pick('${oth}')">選擇「${nm(oth)}」</button>`);}
 function help2Pick(k){if(k==='voice'&&VOICE>=0)openPlan(VOICE,null);else go('m_text');}
-function helpPick(k){const n=planIdx(k);if(n>=0)openPlan(TEXT,n);}
+const ASK_AUTO=c=>{const sub=(a,b)=>((ASK_SUB[a]||[]).find(x=>x[0]===b)||[])[1]||'';
+ return c==='love'?{cat:'love',key:'',label:'有特定對象',auto:1}:c==='lovenone'?{cat:'love',key:'single',label:'無特定對象',auto:1}:c==='work'?{cat:'work',key:'',label:'',auto:1}:c==='money'?{cat:'money',key:'',label:'',auto:1}:c==='people'?{cat:'other',key:'people',label:sub('other','people'),auto:1}:c==='future'?{cat:'other',key:'future',label:sub('other','future'),auto:1}:null;};
+function helpPick(k){const n=planIdx(k);if(n<0)return;const o=ASK_AUTO(HELP.cat);if(o)S(TEXT).ask=o;openPlan(TEXT,n);}
 const ASK_NAME={love:'感情',work:'工作',money:'財務',other:'其他'};
 const ASK_CATS=[['love','❤️','感情','桃花脫單／曖昧暈船／分手復合'],['work','💼','工作','想換工作／工作運勢／工作發展'],['money','💵','財務','財務運勢／財務管理／財務狀況'],['other','💫','其他','人際關係／未來發展／不知道需要跟寧汐聊聊']];
 const ASK_SUB={love:[['single','我想知道會不會脫單！（無對象）'],['crush','我現在有曖昧/好感對象想知道發展🥹'],['crisis','我現在關係出問題有點危機'],['ex','我想要跟前任復合']],
@@ -732,6 +740,7 @@ const ST={};
 function S(i){return ST[i]||(ST[i]={plan:null,qty:1,date:0,f:{},chk:false,sent:false});}
 let homeSel=null;
 function go(v){
+  if((v==='home'||v==='m_text')&&ST[TEXT]&&ST[TEXT].ask&&ST[TEXT].ask.auto)ST[TEXT].ask=null;
   const m=$('main');
   if(v==='home')m.innerHTML=homeHTML();
   else if(v.startsWith('m_')){m.innerHTML=menuHTML(v);if(v==='m_planform')planCheck();if(v==='m_plancustom')planRefreshPlus();}
@@ -810,7 +819,7 @@ function step1(i){
   if(s.ship)h+='<p class="hint">寄送運費 NT$60，會加在匯款金額中</p>'+COD;
   if(s.note)h+=`<div class="note-box">${esc(s.note)}</div>`;
   const ok=st.plan!=null;
-  h+=`<button class="btn" ${ok?'':'disabled'} onclick="go('${i===TEXT?'m_ask':i+'-2'}')">${ok?'下一步：填寫資料 →':'請先選擇方案'}</button></div></section>`;
+  h+=`<button class="btn" ${ok?'':'disabled'} onclick="go('${i===TEXT&&!(st.ask&&st.ask.auto)?'m_ask':i+'-2'}')">${ok?'下一步：填寫資料 →':'請先選擇方案'}</button></div></section>`;
   return h;
 }
 function animBox(i,p){
@@ -827,6 +836,7 @@ function pickPlan(i,k){const st=S(i);if(st.plan===k)return;st.plan=k;st.qty=minQ
 function chQty(i,d){const st=S(i);st.qty=Math.max(minQ(i,st.plan),Math.min(99,st.qty+d));document.querySelector('.qn').textContent=st.qty;}
 
 /* 第 2 步：表單 */
+function needTarget(i){const s=SVCS[i],st=S(i),p=plan(i);const names=st.lines?st.lines.map(l=>s.plans[l.n].name):[p?p.name:''];return names.some(n=>/感情|復合|桃花|退散|小人/.test(n));}
 function fieldsOf(i){
   const s=SVCS[i],F=[];
   const contact={k:'contact',l:'你的 LINE ID 或手機號碼',req:1,tip:`${B.short||'我'}收到後會用 LINE 聯絡你。LINE ID 在 LINE「主頁 → 設定 → 個人檔案」可以看到；沒有設定 ID 就填手機號碼。`,ph:'例：xiaomei123 或 0912-345-678'};
@@ -834,7 +844,7 @@ function fieldsOf(i){
     F.push({k:'name',l:'姓名或綽號',req:1},{k:'gender',l:'性別、星座',req:1,ph:'例：女、天蠍座'},contact);
     if((s.anims||[]).includes('tarot')){const n=+(plan(i)||{}).cards||3;F.push({k:'nums',l:`你選的 ${cl(n)} 個數字（1～78）`,req:1,ph:'例：7、23、56',tip:'照上一步的抽牌步驟，默想問題後寫下數字'});}
     if(s.birth)F.push({k:'birth',l:'出生年月日',req:1,ph:'國曆，例：1995/03/15'},{k:'btime',l:'出生時間',ph:'例：14:30，不知道可留空'},{k:'bplace',l:'出生地點',ph:'例：台中市'});
-    F.push({k:'bg',l:'事情的經過／阻礙',req:1,ta:1},{k:'q',l:'想知道什麼未來方向',req:1,ta:1});
+    F.push({k:'bg',l:'事情的經過／阻礙',req:1,ta:1},{k:'qscope',l:'想問的時間範圍',req:1,choice:QSCOPE},{k:'q',l:'想知道什麼未來方向',req:1,ta:1,pre:1,ph:'例：我想問未來半年能不能繼續發展、我想知道他現在對這段關係的想法？'});
     const A=i===TEXT?(S(i).ask||{}):null;
     if(s.love&&(!A||(A.cat==='love'&&A.key!=='single')))F.push({sub:'💕 感情補充題問區',small:'沒有對象可不填'},{k:'pname',l:'對象姓名或綽號'},{k:'pgender',l:'對象性別、星座'},{k:'pstatus',l:'目前感情狀況',sel:['單身','暗戀中','曖昧中','交往中','分手／復合考慮中']});
     if(s.work&&(!A||A.cat==='work'))F.push({sub:'💼 工作補充題問區',small:'非工作題不用填'},{k:'job',l:'工作性質、行業'},{k:'exp',l:'工作年資'});
@@ -843,31 +853,43 @@ function fieldsOf(i){
     if(s.birth)F.push({k:'birth',l:'出生年月日',req:1,ph:'國曆，例：1995/03/15'},{k:'btime',l:'出生時間',req:1,ph:'例：14:30（越準越好）'},{k:'bplace',l:'出生地點',req:1,ph:'例：台中市'});
     F.push({k:'q',l:'想諮詢的方向',req:1,ta:1,ph:'例：感情、工作轉換、今年整體運勢…'});
   }else{
-    F.push({k:'me',l:'我的姓名 & 生日',req:1,ph:'例：王小明 1990/03/15'},contact,{k:'you',l:'對方姓名 & 生日',ph:'感情類請填，可留空'},{k:'feat',l:'對方特徵',ta:1,ph:'外型、個性、你們目前的關係狀態…'},{k:'wish',l:'心願',req:1,ta:1,tip:'用「肯定句」寫出想實現的結果，像它已經發生一樣',ph:'例：我和○○順利復合，感情穩定升溫'});
+    F.push({k:'me',l:'我的姓名 & 生日',req:1,ph:'例：王小明 1990/03/15'},contact);if(needTarget(i))F.push({k:'you',l:'對方姓名 & 生日',ph:'可留空'},{k:'feat',l:'對方特徵',ta:1,ph:'外型、個性、你們目前的關係狀態…'});F.push({k:'wish',l:'心願',req:1,ta:1,tip:'用「肯定句」寫出想實現的結果，像它已經發生一樣',warn:'記得是要可以完成的願望！\n❌不可天馬行空、開玩笑、不可能實現的願望',ph:'例：我和○○順利復合，感情穩定升溫'});
   }
   if(s.ship)F.push({sub:'📦 7-11 取貨資料',small:'運費 NT$60'},{k:'rname',l:'領貨姓名',req:1},{k:'rphone',l:'領貨電話',req:1,ph:'例：0912-345-678'},{k:'store',l:'7-11 取件門市',req:1,ph:'例：○○門市'});
   if(i===TEXT)F.push({sub:'💬 回覆偏好'},{k:'night',l:'可以接受寧汐半夜傳解析嗎？',req:1,choice:['🌙可以半夜傳！我不怕打擾','☀️我休息了，請排程到早上']},{k:'style',l:'希望解讀風格',req:1,choice:['我需要溫柔委婉一點🥹','我要超級直接，我需要被點醒！']});
   else if(s.extraQ)F.push({k:'extra',l:s.extraQ,ta:1});
+  const ci=F.findIndex(f=>f.k==='contact');if(ci>=0)F.splice(ci+1,0,{rem:1});
   return F;
 }
 function step2(i){
   const s=SVCS[i],st=S(i);
-  let h=`<section class="view"><button class="backlink" onclick="go('${i===TEXT&&st.ask&&st.ask.cat?askBack():i+'-1'}')">← 上一步</button>${stepsBar(2)}<div class="sec" style="padding-top:22px"><div class="sec-head"><span class="tag">STEP 02 ｜ 填寫資料</span><h2>${esc(s.formTitle||(s.type==='ritual'?'越具體，能量越聚焦':'寫下你想問的事'))}</h2><p class="hint">越詳細，${esc(B.short||'我')}越能幫你看清楚 ✨</p></div>`;
+  const mm=memLoad();if(st.rem===undefined&&mm){st.rem=true;MEKEYS.forEach(k=>{if(mm[k]&&!st.f[k])st.f[k]=mm[k];});}
+  let h=`<section class="view"><button class="backlink" onclick="go('${i===TEXT&&st.ask&&st.ask.cat&&!st.ask.auto?askBack():i+'-1'}')">← 上一步</button>${stepsBar(2)}<div class="sec" style="padding-top:22px"><div class="sec-head"><span class="tag">STEP 02 ｜ 填寫資料</span><h2>${esc(s.formTitle||(s.type==='ritual'?'越具體，能量越聚焦':'寫下你想問的事'))}</h2><p class="hint">越詳細，${esc(B.short||'我')}越能幫你看清楚 ✨</p></div>`;
+  if(i===TEXT&&st.ask&&st.ask.auto)h+=`<div class="why-box" style="margin-top:0">📌 已帶入你剛選的狀況：<b>${esc(ASK_NAME[st.ask.cat]+(st.ask.label?'｜'+st.ask.label:''))}</b><br><a href="#" style="color:var(--acc);font-size:13px" onclick="go('m_ask');return false">想改？重新選擇</a></div>`;
   if(i===TEXT)h+=rushHTML(i);
   h+=fieldsOf(i).map(f=>{
+    if(f.rem)return `<label class="chkrow" style="margin-top:12px"><input type="checkbox" ${st.rem?'checked':''} onchange="memTog(${i},this.checked)"><span>記住我的資料，下次預約帶入資料<br><small style="color:var(--mute);font-size:11.5px">只會存在你這支手機的瀏覽器裡，取消勾選就會清除</small></span></label>`;
     if(f.sub)return `<div class="form-sub">${esc(f.sub)}${f.small?`<small>${esc(f.small)}</small>`:''}</div>`;
-    const v=esc(st.f[f.k]||''),lab=`<label>${esc(f.l)}${f.req?'<span class="req">必填</span>':'<span class="opt-t">選填</span>'}</label>${f.tip?`<div class="tip">${esc(f.tip)}</div>`:''}`;
+    const v=esc(st.f[f.k]||''),lab=`<label>${esc(f.l)}${f.req?'<span class="req">必填</span>':'<span class="opt-t">選填</span>'}</label>${f.tip?`<div class="tip">${esc(f.tip)}</div>`:''}${f.warn?`<div class="warn-line" style="margin:0 0 8px">${esc(f.warn).replace(/\n/g,'<br>')}</div>`:''}`;
     const on=`oninput="setF(${i},'${f.k}',this.value)"`;
     if(f.choice)return `<div class="field">${lab}${f.choice.map((c,x)=>`<button type="button" class="rush ${st.f[f.k]===c?'on':''}" data-c="${f.k}" onclick="setC(${i},'${f.k}',${x})">${esc(c)}</button>`).join('')}</div>`;
     if(f.sel)return `<div class="field">${lab}<select onchange="setF(${i},'${f.k}',this.value)"><option value="">請選擇</option>${f.sel.map(o=>`<option ${st.f[f.k]===o?'selected':''}>${esc(o)}</option>`).join('')}</select></div>`;
+    if(f.pre)return `<div class="field">${lab}<div class="qbox"><div class="qpre" id="q-pre" style="${qPre(i)?'':'display:none'}">${esc(qPre(i))}</div><textarea ${on} placeholder="${esc(f.ph||'')}">${v}</textarea></div></div>`;
     if(f.ta)return `<div class="field">${lab}<textarea ${on} placeholder="${esc(f.ph||'')}">${v}</textarea></div>`;
     return `<div class="field">${lab}<input ${on} value="${v}" placeholder="${esc(f.ph||'')}"></div>`;
   }).join('');
   h+=PRIV+`<button class="btn" id="f-next" style="margin-top:14px" onclick="go('${i}-3')" disabled>請填完必填欄位</button></div></section>`;
   return h;
 }
-function setF(i,k,v){S(i).f[k]=v;formCheck(i);}
-function setC(i,k,x){const f=fieldsOf(i).find(q=>q.k===k);S(i).f[k]=f.choice[x];document.querySelectorAll(`.rush[data-c="${k}"]`).forEach((b,y)=>b.classList.toggle('on',y===x));formCheck(i);}
+const MEKEYS=['name','gender','contact','me'];
+function memLoad(){try{return JSON.parse(localStorage.getItem('vt_me')||'null');}catch(e){return null;}}
+function memSave(i){const st=S(i);try{if(!st.rem){localStorage.removeItem('vt_me');return;}const o=memLoad()||{};MEKEYS.forEach(k=>{if(k in st.f){if(st.f[k])o[k]=st.f[k];else delete o[k];}});localStorage.setItem('vt_me',JSON.stringify(o));}catch(e){}}
+function memTog(i,on){S(i).rem=on;memSave(i);}
+const QSCOPE=['現在正在發生的事','未來3個月的事','未來半年內的事'];
+function qPre(i){const v=S(i).f.qscope;return v?'我想要問'+v+'：':'';}
+function qPreUpd(i){const e=$('q-pre');if(!e)return;const t=qPre(i);e.textContent=t;e.style.display=t?'':'none';}
+function setF(i,k,v){S(i).f[k]=v;if(MEKEYS.includes(k)&&S(i).rem)memSave(i);formCheck(i);}
+function setC(i,k,x){const f=fieldsOf(i).find(q=>q.k===k);S(i).f[k]=f.choice[x];document.querySelectorAll(`.rush[data-c="${k}"]`).forEach((b,y)=>b.classList.toggle('on',y===x));if(k==='qscope')qPreUpd(i);formCheck(i);}
 function formMissing(i){const st=S(i);const m=fieldsOf(i).find(f=>f.req&&!String(st.f[f.k]||'').trim());return m?m.l:'';}
 function formCheck(i){const b=$('f-next');if(!b)return;const m=formMissing(i);b.disabled=!!m;b.textContent=m?`請填寫「${m}」`:'下一步：匯款與送出 →';}
 
@@ -884,10 +906,14 @@ function step3(i){
   if(PAY.invoice){n++;h+=`<div class="pstep"><div class="no">${n}</div><div class="b"><div class="t">填寫發票表單</div><div class="d">填寫後${esc(B.short||'我')}會為你開立發票，請保留作為付款憑證。</div><a class="btn ghost sm" href="${esc(PAY.invoice)}" target="_blank" rel="noopener" style="margin-top:12px">✦ 填寫表單，開立發票 →</a></div></div>`;}
   if(s.type==='live'&&s.cal){n++;h+=`<div class="pstep"><div class="no">${n}</div><div class="b"><div class="t">選擇預約時段</div><div class="d">打開行事曆選你方便的時段，確認入帳後為你保留。</div><a class="btn ghost sm" href="${esc(s.cal)}" target="_blank" rel="noopener" style="margin-top:12px">🗓 前往選擇時段 →</a></div></div>`;}
   n++;
-  h+=`<div class="pstep"><div class="no">${n}</div><div class="b"><div class="t">填寫匯款資訊，送出給${esc(B.short||'我')}</div><div class="d">完成以上步驟後，填寫下面資料按送出。</div></div></div>
+  h+=`<div class="pstep"><div class="no">${n}</div><div class="b"><div class="t">填寫付款資訊，送出給${esc(B.short||'我')}</div><div class="d">完成以上步驟後，填寫下面資料按送出。</div></div></div>
+  <label class="chkrow"><input type="checkbox" id="p-other" ${st.other?'checked':''} onchange="setOther(${i},this.checked)"><span>我已用其他方式付款完成</span></label>
+  <div class="warn-line">⚠️ ${esc(B.short||'寧汐')}會親自確認完成付款才算是預約成功！</div>
+  <div id="p-bankbox" style="${st.other?'display:none':''}">
   <div class="field"><label>匯款銀行<span class="req">必填</span></label><input id="p-bank" value="${esc(st.f._bank||'')}" placeholder="例：國泰世華、中國信託、郵局" oninput="S(${i}).f._bank=this.value;flowRender(${i})"></div>
   <div class="field"><label>匯款帳號後五碼<span class="req">必填</span></label><div class="tip">你用來轉帳的帳號最後 5 碼，網銀或 ATM 明細上都看得到。</div><input id="p-last5" inputmode="numeric" maxlength="5" value="${esc(st.f._last5||'')}" placeholder="例：12345" oninput="this.value=this.value.replace(/\\D/g,'');S(${i}).f._last5=this.value;flowRender(${i})"></div>
   <label class="chkrow"><input type="checkbox" id="p-chk" ${st.chk?'checked':''} onchange="S(${i}).chk=this.checked;flowRender(${i})"><span>我已完成匯款${PAY.invoice?'，也填好發票表單了':''}</span></label>
+  </div>
   <div class="msgbox-t">📋 將傳送給${esc(B.short||'我')}的內容</div><div class="msgbox" id="p-pv"></div>
   <button class="btn" id="p-send" onclick="flowSend(${i})" style="${CFG.gas&&!st.sent?'':'display:none'}">✦ 送出</button>
   <div class="sent-ok" id="p-ok" style="${st.sent?'':'display:none'}">✓ 已送出給${esc(B.short||'我')}！<br><small>對帳後會用 LINE 聯絡你，請留意 LINE 訊息 🔮</small></div>
@@ -895,7 +921,8 @@ function step3(i){
   </div><button class="backlink" onclick="go('home')">← 回首頁</button></section>`;
   return h;
 }
-function payReason(i){const st=S(i);if(!/^\d{5}$/.test(st.f._last5||''))return '請填寫匯款帳號後五碼（5 個數字）';if(!String(st.f._bank||'').trim())return '請填寫匯款銀行';if(!st.chk)return '請勾選「我已完成匯款」';return '';}
+function setOther(i,v){S(i).other=v;const b=$('p-bankbox');if(b)b.style.display=v?'none':'';flowRender(i);}
+function payReason(i){const st=S(i);if(st.other)return '';if(!/^\d{5}$/.test(st.f._last5||''))return '請填寫匯款帳號後五碼（5 個數字）';if(!String(st.f._bank||'').trim())return '請填寫匯款銀行';if(!st.chk)return '請勾選「我已完成匯款」';return '';}
 function buildMsg(i){
   const s=SVCS[i],st=S(i),p=plan(i);
   let m=`🔮 ${B.brand}｜${s.name}預約\n`+(st.lines?cartMsg(i):`【方案】${p.name}${s.type==='ritual'&&s.qty?` × ${st.qty}`:''}（${fmt(amount(i))}）\n`);
@@ -904,7 +931,8 @@ function buildMsg(i){
   if(s.type==='ritual'&&s.moon){const e=moonList()[st.date];m+=`【日期】${fmtFull(e.date)} ${e.sign}座${e.phase==='new'?'新月':'滿月'}\n`;}
   if(s.ship)m+=`【運費】${fmt(s.ship)}（已含在上方金額）\n`;
   m+='━━━━━━━━━━━\n';
-  fieldsOf(i).forEach(f=>{if(f.sub){m+=`\n── ${f.sub.replace(/^\S+\s/,'')} ──\n`;return;}const v=String(st.f[f.k]||'').trim();if(!v&&!f.req)return;m+=f.ta?`${f.l}：\n${v||'（待填）'}\n`:`${f.l}：${v||'（待填）'}\n`;});
+  fieldsOf(i).forEach(f=>{if(f.sub){m+=`\n── ${f.sub.replace(/^\S+\s/,'')} ──\n`;return;}if(f.rem||f.k==='qscope')return;let v=String(st.f[f.k]||'').trim();if(f.pre&&st.f.qscope)v=qPre(i)+v;if(!v&&!f.req)return;m+=f.ta?`${f.l}：\n${v||'（待填）'}\n`:`${f.l}：${v||'（待填）'}\n`;});
+  if(st.other)return m+`\n【付款方式】其他方式（客人表示已付款完成，待確認）\n付款金額：${fmt(amount(i))}\n━━━━━━━━━━━\n謝謝 🙏`;
   m+=`\n【匯款資訊】\n匯款銀行：${st.f._bank||'（待填）'}\n帳號後五碼：${st.f._last5||'（待填）'}\n匯款金額：${fmt(amount(i))}\n`;
   if(PAY.invoice)m+=`發票表單：${st.chk?'已填寫':'（尚未勾選）'}\n`;
   return m+'━━━━━━━━━━━\n謝謝 🙏';
