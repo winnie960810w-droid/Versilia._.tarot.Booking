@@ -420,6 +420,10 @@ body.typing .cart-float,body.sheet-open .cart-float,body.lb-open .cart-float{dis
 #cart-sheet.open .sh-panel{transform:none}
 .lead-add{text-align:center;font-family:var(--sans);font-size:19px;font-weight:700;color:var(--acc);line-height:1.7;margin:6px 0 16px;padding:14px 10px;background:var(--soft);border-radius:calc(var(--rad)*.8)}
 body.sheet-open{overflow:hidden}
+.stale-ask{position:fixed;inset:0;z-index:80;background:rgba(60,40,40,.45);display:flex;align-items:center;justify-content:center;padding:24px}
+.sa-box{background:#fff;border-radius:22px;padding:24px 20px 20px;max-width:340px;width:100%;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.25)}
+.sa-ic{font-size:30px}.sa-t{font-family:var(--sans);font-size:18px;font-weight:700;color:var(--acc-dk);line-height:1.6;margin:6px 0}
+.sa-p{font-size:13px;color:#8a7878;margin:0 0 16px}
 #boot{position:fixed;inset:0;z-index:999;background:linear-gradient(160deg,#fff7f6,#fdeef0 55%,#f4f0fa);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;opacity:0;animation:bootIn .35s .4s forwards}
 @keyframes bootIn{to{opacity:1}}
 #boot.hide{opacity:0!important;pointer-events:none;transition:opacity .4s;animation:none}
@@ -1015,8 +1019,16 @@ function openCart(){let sh=$('cart-sheet');if(sh)sh.remove();sh=document.createE
 function closeCart(){const sh=$('cart-sheet');if(sh)sh.classList.remove('open');document.body.classList.remove('sheet-open');cartBadge();}
 function cartClearAll(){ADDS=[];addsSave();['single','set'].forEach(t=>{CART[t].q={};});cartSaveN();try{localStorage.removeItem('vt_sess');}catch(e){}[TEXT,VOICE].forEach(i=>{if(i>=0&&ST[i]){ST[i].plan=null;}});const b=$('cart-sheet');if(b){b.querySelector('.sh-panel').innerHTML=`<div class="sh-grab"></div><div class="sh-hd"><span>🛒 我的購物車</span><button type="button" onclick="closeCart()">收合 ▾</button></div>`+cartSheetHTML();}cartBadge();}
 function copyAmt(b,n){copyText(String(n),()=>{b.textContent='✓ 已複製';setTimeout(()=>{b.textContent='複製';},1800);});}
+let STALE=null;
+function hasCart(){return ADDS.length>0||nativePending().length>0||sessItems().length>0;}
+function staleAsk(){if($('stale-ask'))return;const d=document.createElement('div');d.id='stale-ask';d.className='stale-ask';
+ d.innerHTML='<div class="sa-box" role="dialog"><div class="sa-ic">🛒</div><div class="sa-t">購物車內的訂單<br>成功傳給寧汐了嘛？～</div><p class="sa-p">你的購物車裡還有上次的東西噢！</p><button type="button" class="btn" onclick="staleDone(1)">有！已經傳送嘍～清空購物車</button><button type="button" class="btn ghost" style="margin-top:10px" onclick="staleDone(0)">還沒耶，我要繼續預約～</button></div>';
+ document.body.appendChild(d);document.body.classList.add('sheet-open');}
+function staleDone(clear){STALE=false;if(clear)cartClearAll();const d=$('stale-ask');if(d)d.remove();document.body.classList.remove('sheet-open');cartBadge();}
 function pendTarot(){return [TEXT,VOICE].find(i=>i>=0&&ST[i]&&ST[i].plan!=null&&!ST[i].sent&&!formMissing(i));}
 function go(v){
+  if(STALE===null)STALE=hasCart();
+  if(STALE&&!BUN.mode&&/^m_(tarot|candle|text|voice)$/.test(v))staleAsk();
   if(!BUN.mode&&/^m_(candle|way_|order_)/.test(v)){const t=pendTarot();if(t!=null){BUN.mode='c';BUN.ret=t;}}
   closeSlots();
   closeCart();
