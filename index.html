@@ -420,6 +420,21 @@ body.typing .cart-float,body.sheet-open .cart-float,body.lb-open .cart-float{dis
 #cart-sheet.open .sh-panel{transform:none}
 .lead-add{text-align:center;font-family:var(--sans);font-size:19px;font-weight:700;color:var(--acc);line-height:1.7;margin:6px 0 16px;padding:14px 10px;background:var(--soft);border-radius:calc(var(--rad)*.8)}
 body.sheet-open{overflow:hidden}
+.wishrow{display:flex;align-items:center;gap:10px;text-align:left}
+.wishrow .cdl{flex:none;overflow:visible}
+.wishrow .wr-t{flex:1}
+.wishrow .wr-s{display:block;font-size:12px;opacity:.7;margin-top:2px}
+.wishrow .wr-ck{opacity:0;font-weight:700;transition:opacity .4s}
+.wishrow.done .wr-ck{opacity:1;color:#4d7a5c}
+.cdl .wax{fill:#e9e0e2;transition:fill .6s}
+.cdl .flame{opacity:0;transform:scale(.2);transform-origin:12px 12px;transition:opacity .6s,transform .6s}
+.wishrow.done .cdl .wax{fill:#fff1d6}
+.wishrow.done .cdl{filter:drop-shadow(0 0 5px rgba(255,185,85,.85))}
+.wishrow.done .cdl .flame{opacity:1;transform:scale(1);animation:flick 1.6s ease-in-out .6s infinite}
+@keyframes flick{0%,100%{transform:scale(1) rotate(-1.5deg)}50%{transform:scale(1.08,.94) rotate(1.8deg)}}
+.wish-all{display:none;text-align:center;margin:12px 0 4px;padding:12px 10px;border-radius:14px;background:linear-gradient(135deg,#fff8e6,#ffeedb);color:#b3772f;font-family:var(--sans);font-weight:700;font-size:15px;line-height:1.6;animation:glowp 2.4s ease-in-out infinite}
+.wish-all.on{display:block}
+@keyframes glowp{0%,100%{box-shadow:0 0 6px rgba(255,200,110,.35)}50%{box-shadow:0 0 22px rgba(255,200,110,.9)}}
 .stale-ask{position:fixed;inset:0;z-index:80;background:rgba(60,40,40,.45);display:flex;align-items:center;justify-content:center;padding:24px}
 .sa-box{background:#fff;border-radius:22px;padding:24px 20px 20px;max-width:340px;width:100%;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.25)}
 .sa-ic{font-size:30px}.sa-t{font-family:var(--sans);font-size:18px;font-weight:700;color:var(--acc-dk);line-height:1.6;margin:6px 0}
@@ -662,7 +677,7 @@ function cartWay(type,v){CART[type].way=v;cartSaveN();go('m_order_'+type);}
 const MYSHIP=`<div class="myship"><div class="ms-t">🛒 不想被低消限制？</div><p>可以直接到 7-11 賣貨便下單噢！<br>✅ <b>賣貨便沒有低消</b>　🚚 <b>運費 NT$38</b><br>⚠️ 賣貨便<b>只限定貨到付款</b></p><a class="btn" href="https://myship.7-11.com.tw/general/detail/GM2611179775182" target="_blank" rel="noopener">前往 7-11 賣貨便下單 →</a></div>`;
 function wayPage(type){const way=CART[type].way;
  const wopt=(v,t,m)=>`<div class="opt ph ${way===v?'sel':''}" onclick="cartWay('${type}','${v}')"><span class="pic" style="background-image:url(${IMG[m]})"></span><div class="on-t">${t}</div></div>`;
- return page('m_candle',type==='single'?'單顆蠟燭':'套組蠟燭',(type==='single'?MYSHIP:'')+'<p class="hint">先選擇方式，再選口味</p>'+wopt('burn','蠟燭代燒','mburn')+wopt('send','實際商品寄送','msend')+`<button class="btn ghost" style="margin-top:6px" onclick="WH.sel=[];go('m_wayh_${type}')">我沒燒過蠟燭...不知道怎麼選🥺</button>`);}
+ return page('m_candle',type==='single'?'單顆蠟燭':'套組蠟燭',(type==='single'?MYSHIP:'')+'<p class="hint">先選擇方式，再選口味</p>'+wopt('burn','蠟燭代燒','mburn')+`<div class="faq" style="margin:2px 0 12px"><details><summary>🔥 代燒我會收到什麼呢？（點開看看）</summary><div class="faq-a"><p style="margin:0 0 10px">主要會回傳：<b>燃燒影片＋蠟燭照片＋火焰殘蠟解讀＋單張塔羅牌解析</b>✨</p><div class="ing-i">1️⃣ 寧汐收到你的代燒預約後，會開始安排製作你的蠟燭噢！</div><div class="ing-i">2️⃣ 做好的蠟燭成品和你的心願紙，會先傳給你確認～</div><div class="ing-i">3️⃣ 確認好就開始代燒儀式嘍！不用自己準備蠟燭、也不用自己點火，我們幫你搞定🥰</div><div class="ing-i">4️⃣ 蠟燭開始燃燒的時候，會傳「燃燒中的影片」給你～</div><div class="ing-i">5️⃣ 燃燒完成後，會回傳「蠟燭的照片」給你！</div><div class="ing-i">6️⃣ 最後還會幫你抽一張牌，加上「火焰和殘蠟的解析」，一起告訴你噢～</div></div></details></div>`+wopt('send','實際商品寄送','msend')+`<button class="btn ghost" style="margin-top:6px" onclick="WH.sel=[];go('m_wayh_${type}')">我沒燒過蠟燭...不知道怎麼選🥺</button>`);}
 /* 單顆 vs 套組 幫我選 */
 const H3_OPTS=[['想要不同的蠟燭都體驗看看',0],['我想要大小顆自由搭配',0],['我有很多不同方面類型的願望',0],['我想先體驗看看',0],['我喜歡划算一點',1],['我想要一次把我的願望加成效果最大',1],['我想要拿回來就無腦燒不用自己搭配',1]];
 const H3={sel:[]};
@@ -698,7 +713,7 @@ function cartNext(type){const c=CART[type],ls=cartLines(type);if(!c.way||!ls.len
  if(st.sig!==sig){st.sent=false;st.sig=sig;}
  st.cartSrc={type,way:c.way,q:Object.assign({},c.q)};st.lines=ls.map(l=>({n:l.n,q:l.q}));st.plan=ls[0].n;st.qty=1;st.back='m_order_'+type;go(i+'-1');}
 function cartLinesHTML(i){const s=SVCS[i],st=S(i);return st.lines.map(l=>{const p=s.plans[l.n];return `${esc(p.name)} × ${l.q}　${fmt(p.price*l.q)}`;}).join('<br>');}
-function cartMsg(i){const s=SVCS[i],st=S(i);return '【訂購內容】\n'+st.lines.map(l=>{const p=s.plans[l.n];return `・${p.name} × ${l.q}（${fmt(p.price*l.q)}）`;}).join('\n')+`\n【合計】${fmt(amount(i))}${s.ship?`（含運費 ${fmt(s.ship)}）`:''}\n`;}
+function cartMsg(i){const s=SVCS[i],st=S(i);return '【訂購內容】\n'+st.lines.map(l=>{const p=s.plans[l.n];const w=wishObj('n',i,l.n);return `・${p.name} × ${l.q}（${fmt(p.price*l.q)}）`+(w.wish?`\n　願望：${w.wish}`:'')+(w.you?`\n　對方姓名 & 生日：${w.you}`:'')+(w.feat?`\n　對方特徵：${w.feat}`:'');}).join('\n')+`\n【合計】${fmt(amount(i))}${s.ship?`（含運費 ${fmt(s.ship)}）`:''}\n`;}
 function cartStep1(i){const s=SVCS[i],st=S(i);
  let h=`<section class="view"><button class="backlink" onclick="go('${st.back}')">← 返回修改數量</button>${stepsBar(1)}<div class="sec" style="padding-top:22px"><div class="sec-head"><span class="tag">${esc(s.en||'SERVICE')} ｜ ${esc(s.name)}</span><h2>確認訂單</h2></div>`;
  h+=`<div class="note-box">${cartLinesHTML(i)}<br>${s.ship?`運費 ${fmt(s.ship)}<br>`:''}合計 <b>${fmt(amount(i))}</b></div>`;
@@ -728,7 +743,7 @@ const planCount=()=>Object.keys(PLAN.items).reduce((a,k)=>a+(PLAN.items[k]||0),0
 function planBack(back,title,body,hero){return `<section class="view"><button class="backlink" onclick="go('${back}')">← 返回上一層</button>${hero?`<div class="plan-hero" style="background-image:url(${IMG.planhero})"></div>`:''}<div class="sec" style="padding-top:${hero?6:22}px"><div class="sec-head"><h2>${title}</h2></div>${body}</div></section>`;}
 function planItemsHTML(){
  const it=(ic,t,d)=>`<div class="pl-item"><span class="pl-ic">${ic}</span><div><div class="pl-t">${t}</div>${d?`<div class="pl-d">${d}</div>`:''}</div></div>`;
- return '<div class="plan-price">NT$ <b>3,980</b> / 30 天</div><p class="hint" style="text-align:center">預約制・首期限定 3 名</p><p class="hint">方案內容</p>'+
+ return '<div class="plan-price">NT$ <b>3,980</b> / 30 天</div><p class="hint" style="text-align:center">預約制・每月限額 3 位</p><p class="hint">方案內容</p>'+
   it('🔮','深度塔羅占卜 × 2 次額度')+
   it('🎧','專屬語音諮詢 × 60 分鐘 1 次額度','60 分鐘也可以拆成 2 次 30 分鐘')+
   it('🕯️','專屬蠟燭 × 以下擇一','50ml 蠟燭 3 顆<br>100ml 蠟燭 2 顆<br>（可選擇代燒或實體商品寄送）')+
@@ -884,7 +899,7 @@ function attRows(i){const e=extra(i);if(!e)return '';
 function attBox(i){if(!isTarot(i)||!ADDS.length)return '';const st=S(i);
  {const mm=memLoad('ship'),G=MEM.ship;if(st[G.flag]===undefined&&mm){st[G.flag]=true;G.keys.forEach(k=>{if(mm[k]&&!st.f[k])st.f[k]=mm[k];});}}
  const fld=(k,l,ph)=>`<div class="field"><label>${l}<span class="req">必填</span></label><input value="${esc(st.f[k]||'')}" placeholder="${ph||''}" oninput="setF(${i},'${k}',this.value);flowRender(${i})"></div>`;
- return `<div class="attbox"><div class="paytag">🕯️ 加購蠟燭，付款前請填寫</div>`+ADDS.map((a,x)=>`<button type="button" class="btn ghost sm wishbtn ${a.wish?'done':''}" data-x="${x}" onclick="openWish(${i},${x})">${a.wish?'✓ ':''}${esc(addName(a))}・填寫願望</button>`).join('')+
+ return `<div class="attbox"><div class="paytag">🕯️ 加購蠟燭，付款前請填寫</div>`+ADDS.map((a,x)=>wishRow('a',i,x)).join('')+wishAllHTML('a',i)+
  fld('me','蠟燭用：我的姓名 & 生日','例：王小美 1995/03/15')+
  (ADDS.some(a=>a.way==='send')?`<div class="form-sub">📦 蠟燭寄送・取貨資料</div>`+fld('rname','領貨姓名')+fld('rphone','領貨電話')+fld('store','7-11 取件門市','例：○○門市')+`<label class="chkrow" style="margin-top:8px"><input type="checkbox" ${st.remS?'checked':''} onchange="memTog(${i},this.checked,'ship')"><span>記住我的取貨資料，下次預約帶入</span></label>`:'')+`</div>`;}
 function bundleReason(i){if(!isTarot(i)||!ADDS.length)return '';const st=S(i);
@@ -904,16 +919,29 @@ function attMsg(i){let m='';
 function tarotAddDel(i){S(i).tarotAdd=null;go(i+'-3');}
 function copyAcc(b){copyText(PAY.acc,()=>{b.textContent='✓ 已複製';setTimeout(()=>{b.textContent='複製';},1800);});}
 /* 願望小分頁 */
-function openWish(i,x){const a=ADDS[x];if(!a)return;let sh=$('wish-sheet');if(sh)sh.remove();
+const CANDLE_SVG='<svg class="cdl" viewBox="0 0 24 34" width="22" height="31" aria-hidden="true"><g class="flame"><path d="M12 1.5c3.2 4.2 4.4 6.4 4.4 9a4.4 4.4 0 0 1-8.8 0c0-2.6 1.2-4.8 4.4-9z" fill="#ffb347"/><path d="M12 6.2c1.7 2.3 2.2 3.5 2.2 5a2.2 2.2 0 0 1-4.4 0c0-1.5.5-2.7 2.2-5z" fill="#fff3bf"/></g><rect x="11.35" y="13.5" width="1.3" height="4" rx=".6" fill="#6b5a50"/><rect class="wax" x="6" y="17" width="12" height="15" rx="2.6"/></svg>';
+function wishObj(k,i,x){if(k==='a')return ADDS[x];const st=S(i);if(!st.cw){try{st.cw=JSON.parse(localStorage.getItem('vt_cw_'+i)||'{}')||{};}catch(e){st.cw={};}}return st.cw[x]||(st.cw[x]={});}
+function wishSave(k,i){if(k==='a')addsSave();else{try{localStorage.setItem('vt_cw_'+i,JSON.stringify(S(i).cw||{}));}catch(e){}}}
+function wishName(k,i,x){if(k==='a')return addName(ADDS[x]);const s=SVCS[i];return s.plans[x].name;}
+function wishNeedT(k,i,x){return /感情|復合|桃花|退散|小人/.test(wishName(k,i,x));}
+function wishKeys(k,i){return k==='a'?ADDS.map((a,x)=>x):(S(i).lines||[]).map(l=>l.n);}
+function wishAllDone(k,i){const ks=wishKeys(k,i);return ks.length>0&&ks.every(x=>String(wishObj(k,i,x).wish||'').trim());}
+function wishRow(k,i,x){const d=!!String(wishObj(k,i,x).wish||'').trim();return `<button type="button" class="btn ghost sm wishbtn wishrow ${d?'done':''}" data-k="${k}" data-i="${i}" data-x="${x}" onclick="openWishK('${k}',${i},${x})">${CANDLE_SVG}<span class="wr-t">${esc(wishName(k,i,x))}<small class="wr-s">填寫願望</small></span><span class="wr-ck">✓</span></button>`;}
+function wishAllHTML(k,i){return `<div class="wish-all ${wishAllDone(k,i)?'on':''}" id="wish-all-${k}">願望都填完嘍～<br>祝福你順利達成所願✨</div>`;}
+function wishSync(){document.querySelectorAll('.wishrow').forEach(b=>{const o=wishObj(b.dataset.k,+b.dataset.i,+b.dataset.x);if(!o)return;const d=!!String(o.wish||'').trim();if(d&&!b.classList.contains('done')){setTimeout(()=>b.classList.add('done'),280);}else if(!d)b.classList.remove('done');});
+ ['a','n'].forEach(k=>{const e=$('wish-all-'+k);if(!e)return;const r=document.querySelector('.wishrow[data-k="'+k+'"]');if(!r)return;const on=wishAllDone(k,+r.dataset.i);setTimeout(()=>e.classList.toggle('on',on),on?700:0);});}
+function openWish(i,x){openWishK('a',i,x);}
+function openWishK(k,i,x){const a=wishObj(k,i,x);if(!a)return;let sh=$('wish-sheet');if(sh)sh.remove();
  sh=document.createElement('div');sh.id='wish-sheet';
- sh.innerHTML=`<div class="sh-bg" onclick="closeWish(${i})"></div><div class="sh-panel" role="dialog"><div class="sh-grab"></div><div class="sh-hd"><span>🕯️ ${esc(addName(a))}</span><button type="button" onclick="closeWish(${i})">收合 ▾</button></div>
- <div class="field"><label>心願<span class="req">必填</span></label><div class="tip">用「肯定句」寫出想實現的結果，像它已經發生一樣</div><div class="warn-line" style="margin:0 0 8px">記得是要可以完成的願望！<br>❌不可天馬行空、開玩笑、不可能實現的願望</div><textarea id="wish-t" placeholder="例：我和○○順利復合，感情穩定升溫" oninput="ADDS[${x}].wish=this.value;addsSave()">${esc(a.wish||'')}</textarea></div>
- ${needTargetAdd(a)?`<div class="field"><label>對方姓名 & 生日<span class="opt-t">選填</span></label><input value="${esc(a.you||'')}" oninput="ADDS[${x}].you=this.value;addsSave()"></div><div class="field"><label>對方特徵<span class="opt-t">選填</span></label><textarea placeholder="外型、個性、你們目前的關係狀態…" oninput="ADDS[${x}].feat=this.value;addsSave()">${esc(a.feat||'')}</textarea></div>`:''}
- <button type="button" class="btn" onclick="closeWish(${i})">填好了，收合繼續付款</button></div>`;
+ sh.innerHTML=`<div class="sh-bg" onclick="closeWish(${i})"></div><div class="sh-panel" role="dialog"><div class="sh-grab"></div><div class="sh-hd"><span>🕯️ ${esc(wishName(k,i,x))}</span><button type="button" onclick="closeWish(${i})">收合 ▾</button></div>
+ <div class="field"><label>心願<span class="req">必填</span></label><div class="tip">用「肯定句」寫出想實現的結果，像它已經發生一樣</div><div class="warn-line" style="margin:0 0 8px">記得是要可以完成的願望！<br>❌不可天馬行空、開玩笑、不可能實現的願望</div><textarea id="wish-t" placeholder="例：我和○○順利復合，感情穩定升溫" oninput="wishObj('${k}',${i},${x}).wish=this.value;wishSave('${k}',${i})">${esc(a.wish||'')}</textarea></div>
+ ${wishNeedT(k,i,x)?`<div class="field"><label>對方姓名 & 生日<span class="opt-t">選填</span></label><input value="${esc(a.you||'')}" oninput="wishObj('${k}',${i},${x}).you=this.value;wishSave('${k}',${i})"></div><div class="field"><label>對方特徵<span class="opt-t">選填</span></label><textarea placeholder="外型、個性、你們目前的關係狀態…" oninput="wishObj('${k}',${i},${x}).feat=this.value;wishSave('${k}',${i})">${esc(a.feat||'')}</textarea></div>`:''}
+ <button type="button" class="btn" onclick="closeWish(${i})">填好了，收合</button></div>`;
  document.body.appendChild(sh);document.body.classList.add('sheet-open');requestAnimationFrame(()=>requestAnimationFrame(()=>sh.classList.add('open')));}
 function closeWish(i){const sh=$('wish-sheet');if(sh)sh.classList.remove('open');document.body.classList.remove('sheet-open');
- document.querySelectorAll('.wishbtn').forEach(b=>{const a=ADDS[+b.dataset.x];if(!a)return;b.classList.toggle('done',!!a.wish);b.textContent=(a.wish?'✓ ':'')+addName(a)+'・填寫願望';});
- if(i!=null)flowRender(i);}
+ wishSync();
+ if(i!=null){flowRender(i);formCheck(i);}}
+function cwishHTML(i){const st=S(i),ship=SVCS[i].ship;return `<div class="attbox" style="margin-top:16px"><div class="paytag">🕯️ 每一款蠟燭，各寫一個願望</div><p class="hint" style="margin:0 0 10px">${ship?'每款蠟燭分開填寫願望噢！～':'一次選了很多款，或是順便幫家人朋友代燒的話，每款都可以寫不同的願望噢！～'}</p>`+st.lines.map(l=>wishRow('n',i,l.n)).join('')+wishAllHTML('n',i)+`</div>`;}
 /* 推薦與加購頁（占卜→蠟燭） */
 const RECS={lovet:[['single',0],['set',1],['set',0],['single',3]],lovenone:[['set',1],['single',0],['single',3]],work:[['set',2],['set',3]],money:[['set',2],['set',3]],people:[['set',3],['single',2],['single',3]],future:[['single',4],['single',2]]};
 function askItems(i){const st=S(i);return i===TEXT?(st.ask&&st.ask.cat?[st.ask]:[]):(st.askM||[]);}
@@ -968,7 +996,7 @@ function cartClear(type){CART[type].q={};cartSaveN();go('m_order_'+type);}
 /* 購買紀錄 */
 function histLoad(){try{return JSON.parse(localStorage.getItem('vt_hist')||'[]')||[];}catch(e){return [];}}
 function histAdd(ls){if(!ls.length)return;const h=histLoad(),ln=ls.map(a=>({type:a.type,k:a.k,sz:a.sz,way:a.way,q:a.q}));if(h[0]&&JSON.stringify(h[0].lines)===JSON.stringify(ln))return;h.unshift({t:Date.now(),lines:ln});try{localStorage.setItem('vt_hist',JSON.stringify(h.slice(0,5)));}catch(e){}}
-function orderDone(i){if(isTarot(i))sessDrop(i);let ls=[];if(isTarot(i))ls=ADDS;else if(isCandleSvc(i)&&S(i).cartSrc){const cs=S(i).cartSrc;Object.keys(cs.q).forEach(key=>{if(cs.q[key]>0){const [k,sz]=key.split('|');ls.push({type:cs.type,k:+k,sz,way:cs.way,q:cs.q[key]});}});}histAdd(ls);}
+function orderDone(i){if(isTarot(i))sessDrop(i);else{try{localStorage.removeItem('vt_cw_'+i);}catch(e){}S(i).cw=null;}let ls=[];if(isTarot(i))ls=ADDS;else if(isCandleSvc(i)&&S(i).cartSrc){const cs=S(i).cartSrc;Object.keys(cs.q).forEach(key=>{if(cs.q[key]>0){const [k,sz]=key.split('|');ls.push({type:cs.type,k:+k,sz,way:cs.way,q:cs.q[key]});}});}histAdd(ls);}
 function histTxt(l){return addName(l)+'（'+(l.way==='send'?'寄送':'代燒')+'）× '+l.q;}
 function histBlock(mode){const h=histLoad().filter(e=>e.lines.every(l=>KINDS[l.type]&&KINDS[l.type][l.k]));if(!h.length)return '';
  return `<div class="faq" style="margin:16px 0 4px"><details><summary>🧾 我買過的蠟燭（可以再買一次）</summary><div class="faq-a">`+h.slice(0,3).map((e,x)=>{const d=new Date(e.t),ds=`${d.getMonth()+1}/${d.getDate()}`;
@@ -1017,7 +1045,7 @@ function openCart(){let sh=$('cart-sheet');if(sh)sh.remove();sh=document.createE
  sh.innerHTML=`<div class="sh-bg" onclick="closeCart()"></div><div class="sh-panel" role="dialog" aria-label="我的購物車"><div class="sh-grab"></div><div class="sh-hd"><span>🛒 我的購物車</span><button type="button" onclick="closeCart()">收合 ▾</button></div><p class="hint" style="margin:0 0 10px">不小心跳出去或閃退也不用擔心，按「繼續」就能接著選噢！～</p>${cartSheetHTML()}</div>`;
  document.body.appendChild(sh);document.body.classList.add('sheet-open');requestAnimationFrame(()=>requestAnimationFrame(()=>sh.classList.add('open')));}
 function closeCart(){const sh=$('cart-sheet');if(sh)sh.classList.remove('open');document.body.classList.remove('sheet-open');cartBadge();}
-function cartClearAll(){ADDS=[];addsSave();['single','set'].forEach(t=>{CART[t].q={};});cartSaveN();try{localStorage.removeItem('vt_sess');}catch(e){}[TEXT,VOICE].forEach(i=>{if(i>=0&&ST[i]){ST[i].plan=null;}});const b=$('cart-sheet');if(b){b.querySelector('.sh-panel').innerHTML=`<div class="sh-grab"></div><div class="sh-hd"><span>🛒 我的購物車</span><button type="button" onclick="closeCart()">收合 ▾</button></div>`+cartSheetHTML();}cartBadge();}
+function cartClearAll(){try{[0,1,2,3,4,5,6,7,8].forEach(k=>localStorage.removeItem('vt_cw_'+k));}catch(e){}Object.keys(ST).forEach(k=>{if(ST[k])ST[k].cw=null;});ADDS=[];addsSave();['single','set'].forEach(t=>{CART[t].q={};});cartSaveN();try{localStorage.removeItem('vt_sess');}catch(e){}[TEXT,VOICE].forEach(i=>{if(i>=0&&ST[i]){ST[i].plan=null;}});const b=$('cart-sheet');if(b){b.querySelector('.sh-panel').innerHTML=`<div class="sh-grab"></div><div class="sh-hd"><span>🛒 我的購物車</span><button type="button" onclick="closeCart()">收合 ▾</button></div>`+cartSheetHTML();}cartBadge();}
 function copyAmt(b,n){copyText(String(n),()=>{b.textContent='✓ 已複製';setTimeout(()=>{b.textContent='複製';},1800);});}
 let STALE=null;
 function hasCart(){return ADDS.length>0||nativePending().length>0||sessItems().length>0;}
@@ -1149,7 +1177,7 @@ function fieldsOf(i){
     if(s.birth)F.push({k:'birth',l:'出生年月日',req:1,ph:'國曆，例：1995/03/15'},{k:'btime',l:'出生時間',req:1,ph:'例：14:30（越準越好）'},{k:'bplace',l:'出生地點',req:1,ph:'例：台中市'});
     F.push({k:'q',l:'想諮詢的方向',req:1,ta:1,ph:'例：感情、工作轉換、未來半年運勢…'});
   }else{
-    F.push({k:'me',l:'我的姓名 & 生日',req:1,ph:'例：王小明 1990/03/15'},contact);if(needTarget(i))F.push({k:'you',l:'對方姓名 & 生日',ph:'可留空'},{k:'feat',l:'對方特徵',ta:1,ph:'外型、個性、你們目前的關係狀態…'});F.push({k:'wish',l:'心願',req:1,ta:1,tip:'用「肯定句」寫出想實現的結果，像它已經發生一樣',warn:'記得是要可以完成的願望！\n❌不可天馬行空、開玩笑、不可能實現的願望',ph:'例：我和○○順利復合，感情穩定升溫'});
+    F.push({k:'me',l:'我的姓名 & 生日',req:1,ph:'例：王小明 1990/03/15'},contact);if(S(i).lines){F.push({cwish:1});}else{if(needTarget(i))F.push({k:'you',l:'對方姓名 & 生日',ph:'可留空'},{k:'feat',l:'對方特徵',ta:1,ph:'外型、個性、你們目前的關係狀態…'});F.push({k:'wish',l:'心願',req:1,ta:1,tip:'用「肯定句」寫出想實現的結果，像它已經發生一樣',warn:'記得是要可以完成的願望！\n❌不可天馬行空、開玩笑、不可能實現的願望',ph:'例：我和○○順利復合，感情穩定升溫'});}
   }
   if(s.ship)F.push({sub:'📦 7-11 取貨資料',small:'運費 NT$60'},{k:'rname',l:'領貨姓名',req:1},{k:'rphone',l:'領貨電話',req:1,ph:'例：0912-345-678'},{k:'store',l:'7-11 取件門市',req:1,ph:'例：○○門市'},{rem:'ship'});
   if(i===TEXT)F.push({sub:'💬 回覆偏好'},{k:'night',l:'可以接受寧汐半夜傳解析嗎？',req:1,choice:['🌙可以半夜傳！我不怕打擾','☀️我休息了，請排程到早上']},{k:'style',l:'希望解讀風格',req:1,choice:['我需要溫柔委婉一點🥹','我要超級直接，我需要被點醒！']});
@@ -1165,6 +1193,7 @@ function step2(i){
   if(i===TEXT&&st.ask&&st.ask.auto)h+=`<div class="why-box" style="margin-top:0">📌 已帶入你剛選的狀況：<b>${esc(ASK_NAME[st.ask.cat]+(st.ask.label?'｜'+st.ask.label:''))}</b><br><a href="#" style="color:var(--acc);font-size:13px" onclick="go('m_ask');return false">想改？重新選擇</a></div>`;
   if(i===TEXT)h+=rushHTML(i);
   h+=fieldsOf(i).map(f=>{
+    if(f.cwish)return cwishHTML(i);
     if(f.slot)return slotHTML(i)+`<div id="vform" class="${st.f.slot?'':'vlock'}">`;
     if(f.rem)return `<label class="chkrow" style="margin-top:12px"><input type="checkbox" ${st[MEM[f.rem].flag]?'checked':''} onchange="memTog(${i},this.checked,'${f.rem}')"><span>${f.rem==='ship'?'記住我的取貨資料，下次預約帶入':'記住我的資料，下次預約帶入資料'}<br><small style="color:var(--mute);font-size:11.5px">只會存在你這支手機的瀏覽器裡，取消勾選就會清除</small></span></label>`;
     if(f.sub)return `<div class="form-sub">${esc(f.sub)}${f.small?`<small>${esc(f.small)}</small>`:''}</div>`;
@@ -1199,7 +1228,8 @@ function numCheck(v,N){const a=String(v||'').match(/\d+/g)||[];if(!a.length)retu
  if(n.length<N)return `要填滿 ${N} 個數字，目前 ${n.length} 個，還差 ${N-n.length} 個`;
  if(n.length>N)return `只要填 ${N} 個數字，目前填了 ${n.length} 個`;return '';}
 function numsHint(i){const e=$('nums-err');if(!e)return;const nf=fieldsOf(i).find(f=>f.numN);const m=nf?numCheck(S(i).f.nums,nf.numN):'';e.textContent=m;e.style.display=m?'':'none';}
-function formMissing(i){const st=S(i);const F=fieldsOf(i);const m=F.find(f=>f.req&&!String(st.f[f.k]||'').trim());if(m)return m.l;const nf=F.find(f=>f.numN);if(nf){const e=numCheck(st.f.nums,nf.numN);if(e)return '!'+e;}return '';}
+function formMissing(i){const st=S(i);const F=fieldsOf(i);const m=F.find(f=>f.req&&!String(st.f[f.k]||'').trim());if(m)return m.l;
+  if(F.some(f=>f.cwish)){const l=(st.lines||[]).find(l=>!String(wishObj('n',i,l.n).wish||'').trim());if(l)return '願望（'+SVCS[i].plans[l.n].name+'）';}const nf=F.find(f=>f.numN);if(nf){const e=numCheck(st.f.nums,nf.numN);if(e)return '!'+e;}return '';}
 function formCheck(i){const b=$('f-next');if(!b)return;const m=formMissing(i);b.disabled=!!m;b.textContent=m?(m[0]==='!'?m.slice(1):`請填寫「${m}」`):'下一步：匯款與送出 →';numsHint(i);}
 
 /* 第 3 步：匯款與送出 */
