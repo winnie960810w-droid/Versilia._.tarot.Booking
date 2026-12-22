@@ -718,7 +718,7 @@ function menuHTML(v){
  if(name==='ask')return askPage();
  if(name==='spread')return spreadHTML(+type);
  if(name==='asksub')return askSubPage(type);
- if(name==='tarot')return page('home','塔羅占卜（付抽牌結果照片）',FLOW_STD+
+ if(name==='tarot')return page('home','塔羅占卜（附抽牌結果照片）',FLOW_STD+
   (TEXT>=0?card("go('m_text')",'🔮 文字占卜','離線文字占卜，不用同時在線，72小時內上傳解析',from(low([TEXT])),'text'):'')+
   (VOICE>=0?card(`openPlan(${VOICE},null)`,'✦ 語音通話占卜','即時語音通話，邊抽牌邊討論',from(low([VOICE])),'voice'):'')+'<button class="btn ghost" style="margin-top:4px" onclick="go(\'m_help2\')">我不知道怎麼選...寧汐幫我🥺</button>'+faqHTML('tarot'));
  if(name==='text'&&TEXT>=0)return page('m_tarot','文字占卜',SVCS[TEXT].plans.map((p,n)=>card(`openPlan(${TEXT},${n})`,esc(p.name)+(p.tag?`<span class="badge">${esc(p.tag)}</span>`:''),`抽 ${cl(+p.cards||3)} 張牌\n${esc(p.desc||'')}`,fmt(p.price)+' / 題',(+p.cards||3)>3?'deep':'simple')).join('')+'<button class="btn ghost" style="margin-top:6px" onclick="go(\'m_help\')">我不知道怎麼選，寧汐幫幫我🥹</button>'+faqHTML('tarot'));
@@ -971,7 +971,7 @@ function planFormPage(){
 
 
 /* ═════════ 文字占卜：幫我選方案／你發生了什麼事 ═════════ */
-const cl=n=>n>3?'7～8':n;
+const cl=n=>n>3?'5～9':n;
 const HELP_CATS=[['love','❤️','感情'],['work','💼','工作'],['money','💵','財務'],['people','🤝','人際'],['future','🔭','未來發展'],['unknown','🥹','我不知道算哪一類']];
 const HELP_Q={love:[['我只想知道大方向（會不會在一起/脫單/分手/復合）細節沒差啦～',0],['我想要知道他對我的想法',1],['我想知道這段關係未來發展',0],['我想知道他希望我怎麼做',1],['我想知道他對我深層看法',1],['我想知道他的現況',1]],
  other:[['我只想知道大方向，細節沒差啦~',0],['我只想知道這件事到底要不要做',0],['我沒有很急只是想體驗',0],['我想知道事情的環境怎麼樣',1],['我想知道在這件事我的心態好不好',1],['我想知道在這件事我的做法對不對',1],['我想知道這件事未來怎麼發展',0]]};
@@ -1001,7 +1001,7 @@ function helpRPage(){
  return page('m_helpq_'+HELP.cat,'那麼寧汐推薦你',`<div class="note-box" style="text-align:center;font-size:17px;line-height:1.7;padding:22px 16px">「<b>${nm(rec)}</b>」<br>最適合你噢🔮</div><div class="why-box"><div class="why-t">💡 為什麼推薦這個呢？</div>${why}</div><button class="btn" onclick="helpPick('${rec}')">選擇「${nm(rec)}」</button><button class="btn ghost" style="margin-top:12px" onclick="helpPick('${oth}')">選擇「${nm(oth)}」</button>`);
 }
 const HELP_WHY={simple:'<p>因為你想知道的重點是「大方向」，像是會不會在一起、要不要做、大概會怎麼發展，這種類型的問題 3 張牌就可以看得很清楚噢～不用花太多預算，3 張牌就可以看到想要的結果嘍～</p><p>也可以先看方向，之後如果還想知道更深入的細節，隨時都可以再追加預約深度占卜噢！</p>',
-deep:'<p>因為你想知道的不只是結果，還有對方的想法、事情的環境，或是你自己該怎麼做，等等這種比較細節的資訊～這種問題需要 7～8 張牌的完整牌陣，才能把對方內心、事情全貌和建議一次看完整噢！</p><p>看完比較不會還是霧煞煞，之後也比較不用一直追問噢～</p>',
+deep:'<p>因為你想知道的不只是結果，還有對方的想法、事情的環境，或是你自己該怎麼做，等等這種比較細節的資訊～這種問題需要 5～9 張牌的完整牌陣，才能把對方內心、事情全貌和建議一次看完整噢！</p><p>看完比較不會還是霧煞煞，之後也比較不用一直追問噢～</p>',
 tie:'<p>你的問題裡，大方向和細節都想知道，用深度占卜一次完整看完，會比分兩次問更清楚噢！</p>'};
 const H2_OPTS=[['我比較喜歡看文字',0],['我喜歡看長篇文字像報告書的感覺',0],['我想要占卜過後還可以隨時回來看結果',0],['傳訊息對我來說比較自在',0],['我想要有人聽我講話',1],['我需要有人即時的傾聽與陪伴',1],['我想要寧汐邊聽我說話邊幫我分析',1],['我想要一次算很多題',1]];
 const H2={sel:[]};
@@ -1393,7 +1393,7 @@ function trustHTML(){return `<div class="trust"><img src="${ABT.cert}" alt="結�
 function homeHTML(){
   let h=`<section class="view"><div class="hero"><span class="tag">BOOKING ｜ 線上預約</span><h1>${heroTitle()}</h1>${B.intro?`<p class="lead">${esc(B.intro)}</p>`:''}<div class="steps"><span>選擇服務</span><span>選方案</span><span>填資料</span><span>匯款・送出</span></div><p class="hint" style="margin-top:10px">※ 專屬陪伴計劃是先諮詢，諮詢後再匯款噢！</p></div>`;
   if(!SVCS.length)h+='<p class="note-box">目前沒有開放的服務。</p>';
-  if(TEXT>=0||VOICE>=0)h+=card("go('m_tarot')",'🔮 塔羅占卜（付抽牌結果照片）','文字占卜或語音通話占卜，感情、工作、財運都可以問，實體塔羅抽牌，由寧汐親自解讀打字解析',from(low([TEXT,VOICE])),'tarot',true);
+  if(TEXT>=0||VOICE>=0)h+=card("go('m_tarot')",'🔮 塔羅占卜（附抽牌結果照片）','文字占卜或語音通話占卜，感情、工作、財運都可以問，實體塔羅抽牌，由寧汐親自解讀打字解析',from(low([TEXT,VOICE])),'tarot',true);
 const candles=[CANDLE.single.send,CANDLE.single.burn,CANDLE.set.send,CANDLE.set.burn];
 if(candles.some(i=>i>=0))h+=card("go('m_candle')",'🕯️ 魔法蠟燭','單顆或套組，可選蠟燭代燒或實際商品寄送',from(low(candles))+' <small style="font-size:11px;color:var(--mute);margin-left:4px">（單顆有低消）</small>','candle',true);
 h+=card("go('m_plan')",'🌷 寧汐・專屬陪伴計劃','30 天陪你把感情慢慢理清：占卜、語音、蠟燭、訊息陪伴，內容可客製','NT$ <b>3,980</b> / 30 天・預約制','plan',true);
@@ -1424,7 +1424,7 @@ const SPREADS={
   pts:['看清楚這件事「從哪裡來、現在在哪、接下來往哪走」','適合想先知道大方向：會不會、要不要、大概怎麼發展','3 張牌剛剛好，重點清楚、不會資訊太多']},
  star:{n:'六芒星牌陣',h:214,cnt:7,pos:[['過去／前情提要',50,0],['環境',17,36],['你的心態',83,36],['整體建議／最關鍵原因',50,73],['未來發展',17,110],['現狀',83,110],['你的做法',50,146]],
   pts:['看清楚事情的前因、你的處境和外在環境','看見你的心態，也看你的做法是不是在幫自己','找出最關鍵的原因，給你整體的方向建議','連未來的發展一起看，知道接下來怎麼走']},
- heart:{n:'心之聲牌陣',h:206,cnt:7,pos:[['他對你內在想法',10,16],['他的現狀',30,0],['關係現狀',50,48],['你的現狀',70,0],['他對你外在看法',90,16],['整體建議／建言',30,96],['他希望你怎麼做',70,96],['關係未來',50,138]],
+ heart:{n:'心之聲牌陣',h:206,cnt:8,pos:[['他對你內在想法',10,16],['他的現狀',30,0],['關係現狀',50,48],['你的現狀',70,0],['他對你外在看法',90,16],['整體建議／建言',30,96],['他希望你怎麼做',70,96],['關係未來',50,138]],
   pts:['看見{n}心裡真正的想法，和表現出來的一不一樣','看清楚{n}和你的現狀，還有關係現在的狀態','知道{n}希望你怎麼做，少猜一點、少內耗一點','看關係的未來走向，加上寧汐的整體建議']},
  two:{n:'二選一牌陣',h:196,cnt:5,pos:[['{A}可能的結果',20,0],['{B}可能的結果',80,0],['{A}的狀態',36,64],['{B}的狀態',64,64],['你的狀態',50,128]],
   pts:['先分別看清楚{A}和{B}現在的狀態','看{A}、{B}各自往後可能的結果','再加上你自己的狀態，幫你找出比較適合你的那一條路']},
@@ -1447,7 +1447,7 @@ function spreadHTML(t){
  <div class="sp-box ${D.cls||''}" style="height:${D.h}px;--bk:url(&quot;${SPBACK.replace(/'/g,'&#39;')}&quot;)">${cards}</div>
  <ul class="sp-ul">${D.pts.map(x=>`<li>${esc(rp(x,1))}</li>`).join('')}</ul>
  <div class="sp-time">預約成功後，會在 ${hrs} 小時內將結果上傳給你噢！～</div>
- <button class="btn" onclick="spGo(${t})">好的！～前往付款→</button></div></section>`;}
+ <button class="btn" onclick="spGo(${t})">好的！～前往下一步 →</button></div></section>`;}
 function spGo(t){nextAfterForm0(t);}
 function stepHTML(i,step){
   const s=SVCS[i];if(!s)return homeHTML();
@@ -1476,7 +1476,7 @@ function animBox(i,p){
   const s=SVCS[i],a=s.anims||[];if(!a.length)return '';
   let h='<div class="drawbox">';
   if(a.includes('tarot')){const n=+p.cards||3;h+=`<div class="dt">${esc(p.name)}・抽牌示意<span class="badge">抽 ${cl(n)} 張牌</span></div><div class="tstage" data-n="${n}"></div><div class="shotnote">※ 抽牌畫面僅為示意圖</div>`;
-    if(s.type==='reading')h+=`<div class="dsteps"><div><b>步驟一</b>閉上眼，內心冷靜下來</div><div><b>步驟二</b>默想你的問題畫面</div><div><b>步驟三</b>在 1～78 中選出 ${n>3?7:3} 個數字，下一步填寫</div></div><div class="dnote">數字請勿重複，不要選 0 或 79 以上</div>`;}
+    if(s.type==='reading')h+=`<div class="dsteps"><div><b>步驟一</b>閉上眼，內心冷靜下來</div><div><b>步驟二</b>默想你的問題畫面</div><div><b>步驟三</b>在 1～78 中選出 ${n>3?'5～9':3} 個數字，下一步填寫${n>3?'<br><small>（寧汐會根據你的牌陣告訴你要填多少）</small>':''}</div></div><div class="dnote">數字請勿重複，不要選 0 或 79 以上</div>`;}
   if(a.includes('ziwei'))h+=`${a.includes('tarot')?'<div class="sublabel">＋ 紫微斗數命盤解析</div>':''}<div class="zstage"></div>`;
   if(a.includes('astro'))h+=`${a.length>1?'<div class="sublabel">＋ 西洋占星星盤解析</div>':''}<div class="astage"></div>`;
   if(s.type==='reading'&&[3,7].includes(+p.cards||3))h=h.replace('<div class="drawbox">',`<div class="drawbox"><img class="shot" src="${(+p.cards||3)===7?IMG.deep:IMG.simple}" alt="抽牌牌陣"><div class="shotnote">※ 牌陣圖僅為示意圖</div>`);
@@ -1496,9 +1496,6 @@ function fieldsOf(i){
   const contact={k:'contact',l:'你的 LINE ID 或手機號碼',req:1,tip:`${B.short||'我'}收到後會用 LINE 聯絡你。LINE ID 在 LINE「主頁 → 設定 → 個人檔案」可以看到；沒有設定 ID 就填手機號碼。`,ph:'例：xiaomei123 或 0912-345-678'};
   if(s.type==='reading'){
     F.push({k:'name',l:'姓名或綽號',req:1},{k:'gender',l:'性別、星座',req:1,ph:'例：女、天蠍座'},contact);
-    if((s.anims||[]).includes('tarot')){const n=+(plan(i)||{}).cards||3;const N=n>3?spCount(i):3;F.push({k:'nums',l:`你選的 ${N} 個數字（1～78）`,req:1,numN:N,ph:'例：'+[7,23,56,12,40,68,31,5,44].slice(0,N).join('、'),tip:'照上一步的抽牌步驟，默想問題後寫下數字。⚠️ 不可填 0 或超過 78 的數字，數字也不能重複噢！'+(N>3&&N!==7?`\n因為你的狀況會用「${SPREADS[spKind(i)].n}」，所以這次需要選 ${N} 個數字噢！`:''),tip2:'⭐寧汐會根據你選的數字抽出牌噢😆'});}
-    if(s.birth)F.push({k:'birth',l:'出生年月日',req:1,ph:'國曆，例：1995/03/15'},{k:'btime',l:'出生時間',ph:'例：14:30，不知道可留空'},{k:'bplace',l:'出生地點',ph:'例：台中市'});
-    F.push({k:'bg',l:'事情的經過／阻礙',req:1,ta:1,ph:'發生了什麼事呢🥺？\n寫在這裡噢！寧汐幫你看看～'},{k:'qscope',l:'想問的時間範圍',req:1,tip:'⭐因為塔羅只能看6個月內噢！～',choice:QSCOPE},{k:'q',l:'想知道什麼未來方向',req:1,ta:1,pre:1,ph:'例：我想問未來半年能不能繼續發展、我想知道他現在對這段關係的想法？'});
     const A=i===TEXT?(S(i).ask||{}):null;
     const CK=candKind(i);
     if(CK==='love'){F.push({sub:'💕 感情補充題問區',small:'備選對象'},{k:'ncand',l:'你有幾個備選對象呢？',req:1,choice:NC,rr:1});
@@ -1507,6 +1504,9 @@ function fieldsOf(i){
     else if(CK==='work'){F.push({sub:'🔀 備選工作',small:'抉擇中的選項'},{k:'ncand',l:'你有幾個備選工作呢？',req:1,choice:NC,rr:1});
       if(S(i).f.ncand===NC[2])F.push({note:'那寧汐必須幫你們分成兩次算噢！\n請重新選擇你要先看 2 個，還是先看 3 個呢？～'});
       for(let x=1;x<=candN(i);x++)F.push({k:'cn'+x,l:`備選工作 ${x}：公司或職缺名稱`,req:1});}
+    if((s.anims||[]).includes('tarot')){const n=+(plan(i)||{}).cards||3;const N=n>3?spCount(i):3;F.push({k:'nums',l:`你選的 ${N} 個數字（1～78）`,req:1,numN:N,ph:'例：'+[7,23,56,12,40,68,31,5,44].slice(0,N).join('、'),tip:'照上一步的抽牌步驟，默想問題後寫下數字。⚠️ 不可填 0 或超過 78 的數字，數字也不能重複噢！'+(N>3&&N!==7?`\n因為你的狀況會用「${SPREADS[spKind(i)].n}」，所以這次需要選 ${N} 個數字噢！`:''),tip2:'⭐寧汐會根據你選的數字抽出牌噢😆'});}
+    if(s.birth)F.push({k:'birth',l:'出生年月日',req:1,ph:'國曆，例：1995/03/15'},{k:'btime',l:'出生時間',ph:'例：14:30，不知道可留空'},{k:'bplace',l:'出生地點',ph:'例：台中市'});
+    F.push({k:'bg',l:'事情的經過／阻礙',req:1,ta:1,ph:'發生了什麼事呢🥺？\n寫在這裡噢！寧汐幫你看看～'},{k:'qscope',l:'想問的時間範圍',req:1,tip:'⭐因為塔羅只能看6個月內噢！～',choice:QSCOPE},{k:'q',l:'想知道什麼未來方向',req:1,ta:1,pre:1,ph:'例：我想問未來半年能不能繼續發展、我想知道他現在對這段關係的想法？'});
     if(!CK&&s.love&&(!A||(A.cat==='love'&&A.key!=='single')))F.push({sub:'💕 感情補充題問區',small:'沒有對象可不填'},{k:'pname',l:'對象姓名或綽號'},{k:'pgender',l:'對象性別、星座'},{k:'pstatus',l:'目前感情狀況',sel:['單身','暗戀中','曖昧中','交往中','分手／復合考慮中']});
     if(i===TEXT&&A&&A.cat==='other'&&A.key==='people')F.push({sub:'🤝 人際補充題問區'},{k:'pname',l:'對方姓名／暱稱',req:1},{k:'pgender',l:'對方星座',req:1,ph:'例：天蠍座'});
     if(s.work&&(!A||A.cat==='work'))F.push({sub:'💼 工作補充題問區',small:'非工作題不用填'},{k:'job',l:'工作性質、行業'},{k:'exp',l:'工作年資'});
