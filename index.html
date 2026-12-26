@@ -893,7 +893,7 @@ function addoPage(i){const st=S(i);if(!isCandleSvc(i)||!st.lines||!st.cartSrc)re
  else h+=`<p class="hint" style="text-align:center;margin:4px 0 10px">${prim==='set'?'單顆蠟燭搭配套組一起買，不用另外湊低消，<br>蠟燭合計滿 NT$1,200（不含運費）就可以噢！':'套組蠟燭也可以一起計算低消噢！～<br>一次買齊，只要填一次資料、一次付款！'}</p><p class="hint" style="text-align:center;margin:6px 0">↓ 點我選購${nm}蠟燭</p><button class="btn ghost" onclick="go('m_${CART[other].way?'order':'way'}_${other}')">好哇我想加購${nm}蠟燭！～</button>`;
  h+=`<button class="btn" style="margin-top:12px" onclick="go('${i}-1')">${cx.length?'確認，繼續！':'先這樣就好～確認訂單'}</button>`;
  return page('m_order_'+prim,prim==='set'?'要不要加購單顆蠟燭呢？🕯️':'要不要加購套組蠟燭呢？🎁',h);}
-function cartLinesHTML(i,noX){const s=SVCS[i],st=S(i);return st.lines.map(l=>{const p=s.plans[l.n];return `${esc(p.name)} × ${l.q}　${fmt(p.price*l.q)}`;}).join('<br>')+(noX?[]:cxOf(i)).map(a=>{const l=addLine(a);return `<br>${esc(addName(a))}（${a.way==='send'?'寄送':'代燒'}） × ${a.q}　${l?fmt(l.price*a.q):'—'}`;}).join('');}
+function cartLinesHTML(i,noX){const s=SVCS[i],st=S(i);return st.lines.map(l=>{const p=s.plans[l.n];return `${esc(p.name)} × ${l.q}<br><b>${fmt(p.price*l.q)}</b>`;}).join('<br>')+(noX?[]:cxOf(i)).map(a=>{const l=addLine(a);return `<br>${esc(addName(a))}（${a.way==='send'?'寄送':'代燒'}） × ${a.q}<br><b>${l?fmt(l.price*a.q):'—'}</b>`;}).join('');}
 function cartMsg(i){const s=SVCS[i],st=S(i);let m='【訂購內容】\n'+st.lines.map(l=>{const p=s.plans[l.n];return `・${p.name} × ${l.q}（${fmt(p.price*l.q)}）\n`+wishMsg('n',i,l.n).replace(/\n$/,'');}).join('\n');
  const cx=cxOf(i);if(cx.length)m+='\n'+cx.map((a,x)=>{const l=addLine(a);return `・${addName(a)} × ${a.q}（${a.way==='send'?'實際商品寄送':'蠟燭代燒'}）${l?fmt(l.price*a.q):''}\n`+wishMsg('x',i,x).replace(/\n$/,'');}).join('\n');
  const sh=(s.ship||0)+cxShip(i);m+=`\n【合計】${fmt(amount(i)+cxTot(i))}${sh?`（含運費 ${fmt(sh)}）`:''}\n`;return m;}
@@ -1140,7 +1140,7 @@ function openDisc(i){DV=dcodeOk(DCODE)?'old':'ask';DBAD=false;let el=$('ab-sheet
 function discBtn(i){const d=discInfo(i),on=d.ok;return `<button type="button" class="btn ghost sm disc-btn${on?' on':''}" onclick="openDisc(${i})">${on?(d.tier?`🎉 已套用舊客優惠（${d.tier[2]}）～點我查看`:'🎉 舊客優惠碼已確認～點我查看'):'是寧汐舊客人嘛？~有專屬優惠噢🎉'}</button>`;}
 function needTargetAdd(a){return /感情|復合|桃花|退散|小人/.test(addName(a));}
 function attRows(i){const e=extra(i);if(!e)return '';
- let h=`<div class="payrow"><span class="k">${isTarot(i)?'占卜小計':'蠟燭小計'}</span><span class="v">${fmt(amount(i))}${isTarot(i)&&S(i).rush?`<br><small>（含加急 +NT$${S(i).rush}）</small>`:''}</span></div>`;
+ let h=`<div class="payrow"><span class="k">${isTarot(i)?'占卜小計':'蠟燭小計'}</span><span class="v">${fmt(amount(i)-(isCandleSvc(i)?(SVCS[i].ship||0):0))}${isTarot(i)&&S(i).rush?`<br><small>（含加急 +NT$${S(i).rush}）</small>`:''}</span></div>`;
  if(isTarot(i)){ADDS.forEach(a=>{const l=addLine(a);h+=`<div class="payrow"><span class="k">加購</span><span class="v">${esc(addName(a))}<br><small>${a.way==='send'?'寄送':'代燒'} × ${a.q}</small>　<b>${l?fmt(l.price*a.q):'—'}</b></span></div>`;});const sh=addsShip();if(sh)h+=`<div class="payrow"><span class="k">寄送運費</span><span class="v">${fmt(sh)}</span></div>`;}
  else{cxOf(i).forEach(a=>{const l=addLine(a);h+=`<div class="payrow"><span class="k">加購</span><span class="v">${esc(addName(a))}<br><small>${a.way==='send'?'寄送':'代燒'} × ${a.q}</small>　<b>${l?fmt(l.price*a.q):'—'}</b></span></div>`;});if(cxShip(i))h+=`<div class="payrow"><span class="k">寄送運費</span><span class="v">${fmt(cxShip(i))}</span></div>`;const t=tarotAddOf(i);if(t!=null)h+=`<div class="payrow"><span class="k">加購</span><span class="v">${esc(SVCS[t].name)}・${esc(plan(t).name)}${S(t).rush?`<br><small>含加急 ${S(t).rush===100?'48':'24'} 小時內 +NT$${S(t).rush}</small>`:''}<br><b>${fmt(amount(t))}</b>　<button type="button" class="xbtn" onclick="tarotAddDel(${i})">✕ 移除</button></span></div>`;}
  return h;}
@@ -1617,7 +1617,9 @@ function step3(i){
   if(s.type==='ritual'&&s.moon){const e=moonList()[st.date];rows+=`<div class="payrow"><span class="k">日期</span><span class="v">${fmtFull(e.date)} ${e.phase==='new'?'新月':'滿月'}</span></div>`;}
   if(S(i).rush&&i===TEXT)rows+=`<div class="payrow"><span class="k">加急</span><span class="v">${S(i).rush===100?'48':'24'} 小時內　<b>+NT$${S(i).rush}</b></span></div>`;
   const dsc=disc(i);
-  rows+=attRows(i)+giftHTML(giftOfOrder(i));
+  rows+=attRows(i);
+  if(isCandleSvc(i)&&SVCS[i].ship)rows+=`<div class="payrow"><span class="k">寄送運費</span><span class="v">${fmt(SVCS[i].ship)}</span></div>`;
+  rows+=giftHTML(giftOfOrder(i));
   if(dsc){rows+=`<div class="payrow"><span class="k">小計</span><span class="v">${fmt(total0(i))}</span></div><div class="payrow"><span class="k">舊客優惠</span><span class="v d-ok">${discInfo(i).tier[2]}　<b>-NT$${dsc}</b>${(rushOf(i)||shipOf(i))?`<br><small style="color:var(--mute)">（運費與加急不計入優惠）</small>`:''}</span></div>`;}
   rows+=`<div style="padding:8px 0 2px">${discBtn(i)}</div><div class="payrow"><span class="k">${extra(i)||dsc?'合計':'費用'}</span><span class="v amt">${fmt(amt)}</span></div>`;
   let n=0,h=`<section class="view"><button class="backlink" onclick="go('${isTarot(i)?'m_addc_'+i:isCandleSvc(i)?'m_addt_'+i:i+'-2'}')">← 上一步</button>${stepsBar(3)}<div class="sec" style="padding-top:22px"><div class="sec-head"><span class="tag">STEP 03 ｜ 匯款與送出</span><h2>完成匯款，再送出給${esc(B.short||'我')}</h2><p class="hint">依序完成以下步驟，${esc(B.short||'我')}收到後會對帳並為你安排 🔮</p></div><div class="paycard">${rows}</div>`+attBox(i);
