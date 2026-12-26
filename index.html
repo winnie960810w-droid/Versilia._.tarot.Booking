@@ -896,6 +896,7 @@ function addoPage(i){const st=S(i);if(!isCandleSvc(i)||!st.lines||!st.cartSrc)re
 function cartLinesHTML(i,noX){const s=SVCS[i],st=S(i);return st.lines.map(l=>{const p=s.plans[l.n];return `${esc(p.name)} × ${l.q}<br><b>${fmt(p.price*l.q)}</b>`;}).join('<br>')+(noX?[]:cxOf(i)).map(a=>{const l=addLine(a);return `<br>${esc(addName(a))}（${a.way==='send'?'寄送':'代燒'}） × ${a.q}<br><b>${l?fmt(l.price*a.q):'—'}</b>`;}).join('');}
 function cartMsg(i){const s=SVCS[i],st=S(i);let m='【訂購內容】\n'+st.lines.map(l=>{const p=s.plans[l.n];return `・${p.name} × ${l.q}（${fmt(p.price*l.q)}）\n`+wishMsg('n',i,l.n).replace(/\n$/,'');}).join('\n');
  const cx=cxOf(i);if(cx.length)m+='\n'+cx.map((a,x)=>{const l=addLine(a);return `・${addName(a)} × ${a.q}（${a.way==='send'?'實際商品寄送':'蠟燭代燒'}）${l?fmt(l.price*a.q):''}\n`+wishMsg('x',i,x).replace(/\n$/,'');}).join('\n');
+ if(addBurnOf(i))m+=`\n代燒日期：${burnDateTxt(i,1)}`;
  const sh=(s.ship||0)+cxShip(i);m+=`\n【合計】${fmt(amount(i)+cxTot(i))}${sh?`（含運費 ${fmt(sh)}）`:''}\n`;return m;}
 function cartStep1(i){const s=SVCS[i],st=S(i);
  let h=`<section class="view"><button class="backlink" onclick="go('${st.back}')">← 返回修改數量</button>${stepsBar(1)}<div class="sec" style="padding-top:22px"><div class="sec-head"><span class="tag">${esc(s.en||'SERVICE')} ｜ ${esc(s.name)}</span><h2>確認訂單</h2></div>`;
@@ -1141,13 +1142,13 @@ function discBtn(i){const d=discInfo(i),on=d.ok;return `<button type="button" cl
 function needTargetAdd(a){return /感情|復合|桃花|退散|小人/.test(addName(a));}
 function attRows(i){const e=extra(i);if(!e)return '';
  let h=`<div class="payrow"><span class="k">${isTarot(i)?'占卜小計':'蠟燭小計'}</span><span class="v">${fmt(amount(i)-(isCandleSvc(i)?(SVCS[i].ship||0):0))}${isTarot(i)&&S(i).rush?`<br><small>（含加急 +NT$${S(i).rush}）</small>`:''}</span></div>`;
- if(isTarot(i)){ADDS.forEach(a=>{const l=addLine(a);h+=`<div class="payrow"><span class="k">加購</span><span class="v">${esc(addName(a))}<br><small>${a.way==='send'?'寄送':'代燒'} × ${a.q}</small>　<b>${l?fmt(l.price*a.q):'—'}</b></span></div>`;});const sh=addsShip();if(sh)h+=`<div class="payrow"><span class="k">寄送運費</span><span class="v">${fmt(sh)}</span></div>`;}
- else{cxOf(i).forEach(a=>{const l=addLine(a);h+=`<div class="payrow"><span class="k">加購</span><span class="v">${esc(addName(a))}<br><small>${a.way==='send'?'寄送':'代燒'} × ${a.q}</small>　<b>${l?fmt(l.price*a.q):'—'}</b></span></div>`;});if(cxShip(i))h+=`<div class="payrow"><span class="k">寄送運費</span><span class="v">${fmt(cxShip(i))}</span></div>`;const t=tarotAddOf(i);if(t!=null)h+=`<div class="payrow"><span class="k">加購</span><span class="v">${esc(SVCS[t].name)}・${esc(plan(t).name)}${S(t).rush?`<br><small>含加急 ${S(t).rush===100?'48':'24'} 小時內 +NT$${S(t).rush}</small>`:''}<br><b>${fmt(amount(t))}</b>　<button type="button" class="xbtn" onclick="tarotAddDel(${i})">✕ 移除</button></span></div>`;}
+ if(isTarot(i)){ADDS.forEach(a=>{const l=addLine(a);h+=`<div class="payrow"><span class="k">加購</span><span class="v">${esc(addName(a))}<br><small>${a.way==='send'?'寄送':'代燒'} × ${a.q}</small>　<b>${l?fmt(l.price*a.q):'—'}</b></span></div>`;});const sh=addsShip();if(addBurnOf(i))h+=`<div class="payrow"><span class="k">代燒日期</span><span class="v">${burnDateTxt(i)}</span></div>`;if(sh)h+=`<div class="payrow"><span class="k">寄送運費</span><span class="v">${fmt(sh)}</span></div>`;}
+ else{cxOf(i).forEach(a=>{const l=addLine(a);h+=`<div class="payrow"><span class="k">加購</span><span class="v">${esc(addName(a))}<br><small>${a.way==='send'?'寄送':'代燒'} × ${a.q}</small>　<b>${l?fmt(l.price*a.q):'—'}</b></span></div>`;});if(addBurnOf(i))h+=`<div class="payrow"><span class="k">代燒日期</span><span class="v">${burnDateTxt(i)}</span></div>`;if(cxShip(i))h+=`<div class="payrow"><span class="k">寄送運費</span><span class="v">${fmt(cxShip(i))}</span></div>`;const t=tarotAddOf(i);if(t!=null)h+=`<div class="payrow"><span class="k">加購</span><span class="v">${esc(SVCS[t].name)}・${esc(plan(t).name)}${S(t).rush?`<br><small>含加急 ${S(t).rush===100?'48':'24'} 小時內 +NT$${S(t).rush}</small>`:''}<br><b>${fmt(amount(t))}</b>　<button type="button" class="xbtn" onclick="tarotAddDel(${i})">✕ 移除</button></span></div>`;}
  return h;}
 function attBox(i){if(!isTarot(i)||!ADDS.length)return '';const st=S(i);
  {const mm=memLoad('ship'),G=MEM.ship;if(st[G.flag]===undefined&&mm){st[G.flag]=true;G.keys.forEach(k=>{if(mm[k]&&!st.f[k])st.f[k]=mm[k];});}}
  const fld=(k,l,ph)=>`<div class="field"><label>${l}<span class="req">必填</span></label><input value="${esc(st.f[k]||'')}" placeholder="${ph||''}" oninput="setF(${i},'${k}',this.value);flowRender(${i})"></div>`;
- return `<div class="attbox"><div class="paytag">🕯️ 加購蠟燭，付款前請填寫</div>`+wishRowsAll('a',i)+wishAllHTML('a',i)+
+ return `<div class="attbox"><div class="paytag">🕯️ 加購蠟燭，付款前請填寫</div>`+burnDateHTML(i)+wishRowsAll('a',i)+wishAllHTML('a',i)+
  fld('me','蠟燭用：我的姓名 & 生日','例：王小美 1995/03/15')+
  (ADDS.some(a=>a.way==='send')?`<div class="form-sub">📦 蠟燭寄送・取貨資料</div>`+fld('rname','領貨姓名')+fld('rphone','領貨電話')+fld('store','7-11 取件門市','例：○○門市')+`<label class="chkrow" style="margin-top:8px"><input type="checkbox" ${st.remS?'checked':''} onchange="memTog(${i},this.checked,'ship')"><span>記住我的取貨資料，下次預約帶入</span></label>`:'')+`</div>`;}
 function bundleReason(i){if(!isTarot(i)||!ADDS.length)return '';const st=S(i);
@@ -1156,7 +1157,7 @@ function bundleReason(i){if(!isTarot(i)||!ADDS.length)return '';const st=S(i);
  if(ADDS.some(a=>a.way==='send')&&!(String(st.f.rname||'').trim()&&String(st.f.rphone||'').trim()&&String(st.f.store||'').trim()))return '請填寫蠟燭寄送的取貨資料';
  return '';}
 function attMsg(i){let m='';
- if(isTarot(i)&&ADDS.length){const st=S(i);m+='\n━━━━━━━━━━━\n【加購：魔法蠟燭】\n';
+ if(isTarot(i)&&ADDS.length){const st=S(i);m+='\n━━━━━━━━━━━\n【加購：魔法蠟燭】\n';if(addBurnOf(i))m+=`代燒日期：${burnDateTxt(i,1)}\n`;
   ADDS.forEach((a,x)=>{const l=addLine(a);m+=`・${addName(a)} × ${a.q}（${a.way==='send'?'實際商品寄送':'蠟燭代燒'}）${l?fmt(l.price*a.q):''}\n`+wishMsg('a',i,x);});
   const sh=addsShip();if(sh)m+=`寄送運費：${fmt(sh)}\n`;
   m+=`蠟燭用：我的姓名 & 生日：${st.f.me||'（待填）'}\n`;
@@ -1205,9 +1206,10 @@ function wishSync(){document.querySelectorAll('.wishrow').forEach(b=>{const k=b.
  ['a','n'].forEach(k=>{const e=$('wish-all-'+k);if(!e)return;const r=document.querySelector('.wishrow[data-k="'+k+'"]');if(!r)return;const on=wishAllDone(k,+r.dataset.i);setTimeout(()=>e.classList.toggle('on',on),on?700:0);});}
 let WCUR=null;
 function wishFields(r,o,nt,ex,force){const R=`'${r.k}',${r.i},${r.x},${r.u}`;
- let h=`<div class="field"><label>心願<span class="req">必填</span></label><div class="tip">用「肯定句」寫出想實現的結果，像它已經發生一樣</div><div class="warn-line" style="margin:0 0 8px">記得是要可以完成的願望！<br>❌不可天馬行空、開玩笑、不可能實現的願望</div><textarea id="wish-t" placeholder="例：${esc(ex)}" oninput="wishObj(${R}).wish=this.value;wishSave('${r.k}',${r.i});wishFlag()">${esc(o.wish||'')}</textarea></div>`;
- if(!force)h+=`<button type="button" class="rush ${o.fam?'on':''}" onclick="wishFam(${R})">這顆是幫家人朋友燒的🤗</button>`;
+ let h='';
+ if(!force)h+=`<button type="button" class="rush ${o.fam?'on':''}" style="margin-top:0" onclick="wishFam(${R})">這顆是幫家人朋友燒的🤗</button>`;
  if(force||o.fam)h+=`<div class="field" style="margin-top:12px"><label>幫誰燒？姓名 & 生日<span class="req">必填</span></label><input value="${esc(o.fname||'')}" placeholder="例：王小美 1995/03/15" oninput="wishObj(${R}).fname=this.value;wishSave('${r.k}',${r.i});wishFlag()"></div>`;
+ h+=`<div class="field" style="margin-top:12px"><label>心願<span class="req">必填</span></label><div class="tip">用「肯定句」寫出想實現的結果，像它已經發生一樣</div><div class="warn-line" style="margin:0 0 8px">記得是要可以完成的願望！<br>❌不可天馬行空、開玩笑、不可能實現的願望</div><textarea id="wish-t" placeholder="例：${esc(ex)}" oninput="wishObj(${R}).wish=this.value;wishSave('${r.k}',${r.i});wishFlag()">${esc(o.wish||'')}</textarea></div>`;
  if(nt)h+=`<div class="field"><label>對方姓名 & 生日<span class="opt-t">選填</span></label><input value="${esc(o.you||'')}" oninput="wishObj(${R}).you=this.value;wishSave('${r.k}',${r.i})"></div><div class="field"><label>對方特徵<span class="opt-t">選填</span></label><textarea placeholder="外型、個性、你們目前的關係狀態…" oninput="wishObj(${R}).feat=this.value;wishSave('${r.k}',${r.i})">${esc(o.feat||'')}</textarea></div>`;
  return h;}
 function wishFlag(){}
@@ -1230,11 +1232,11 @@ function closeWish(i){const sh=$('wish-sheet');if(sh)sh.classList.remove('open')
  if(i!=null){flowRender(i);formCheck(i);}}
 function unitMsg(o,u,q){const pre=q>1?`　第${u+1}顆｜`:'　';
  if(u>=1&&o.mode==='same')return `${pre}與第 1 顆相同（都是我自己的）\n`;
- let m=`${pre}願望：${o.wish||'（待填）'}\n`;
- if(u>=1||o.fam)m+=`　　幫家人朋友燒｜姓名 & 生日：${o.fname||'（待填）'}\n`;
+ let m='';
+ if(u>=1||o.fam)m+=`${pre}幫家人朋友燒｜姓名 & 生日：${o.fname||'（待填）'}\n　　願望：${o.wish||'（待填）'}\n`;else m+=`${pre}願望：${o.wish||'（待填）'}\n`;
  if(o.you)m+=`　　對方姓名 & 生日：${o.you}\n`;if(o.feat)m+=`　　對方特徵：${o.feat}\n`;return m;}
 function wishMsg(k,i,x){const q=wishQty(k,i,x);let m='';for(let u=0;u<q;u++)m+=unitMsg(wishObj(k,i,x,u),u,q);return m;}
-function cwishHTML(i){const st=S(i),ship=SVCS[i].ship;return `<div class="attbox" style="margin-top:16px"><div class="paytag">🕯️ 每一款蠟燭，各寫一個願望</div><p class="hint" style="margin:0 0 10px">${ship?'每款蠟燭分開填寫願望噢！～':'一次選了很多款，或是順便幫家人朋友代燒的話，每款都可以寫不同的願望噢！～'}</p>`+wishRowsAll('n',i)+wishRowsAll('x',i)+wishAllHTML('n',i)+`</div>`;}
+function cwishHTML(i){const st=S(i),ship=SVCS[i].ship;return `<div class="attbox" style="margin-top:16px"><div class="paytag">🕯️ 每一款蠟燭，各寫一個願望</div><p class="hint" style="margin:0 0 10px">${ship?'每款蠟燭分開填寫願望噢！～':'一次選了很多款，或是順便幫家人朋友代燒的話，每款都可以寫不同的願望噢！～'}</p>`+burnDateHTML(i)+wishRowsAll('n',i)+wishRowsAll('x',i)+wishAllHTML('n',i)+`</div>`;}
 /* 推薦與加購頁（占卜→蠟燭） */
 const RECS={lovet:[['single',0],['set',1],['set',0],['single',3]],lovenone:[['set',1],['single',0],['single',3]],work:[['set',2],['set',3]],money:[['set',2],['set',3]],people:[['set',3],['single',2],['single',3]],future:[['single',4],['single',2]]};
 function askItems(i){const st=S(i);return i===TEXT?(st.ask&&st.ask.cat?[st.ask]:[]):(st.askM||[]);}
@@ -1606,7 +1608,7 @@ function numCheck(v,N){const a=String(v||'').match(/\d+/g)||[];if(!a.length)retu
 function numsHint(i){const e=$('nums-err');if(!e)return;const nf=fieldsOf(i).find(f=>f.numN);const m=nf?numCheck(S(i).f.nums,nf.numN):'';e.textContent=m;e.style.display=m?'':'none';}
 function formMissing(i){const st=S(i);const F=fieldsOf(i);const m=F.find(f=>f.req&&!String(st.f[f.k]||'').trim());if(m)return m.l;
   if(F.some(f=>f.rr)&&st.f.ncand===NC[2])return '!請先重新選擇備選數量（2 或 3）';
-  if(F.some(f=>f.cwish)){const w=wishFirstMissing('n',i)||wishFirstMissing('x',i);if(w)return '願望（'+w+'）';}const nf=F.find(f=>f.numN);if(nf){const e=numCheck(st.f.nums,nf.numN);if(e)return '!'+e;}return '';}
+  if(F.some(f=>f.cwish)&&burnDateMiss(i))return '代燒日期';if(F.some(f=>f.cwish)){const w=wishFirstMissing('n',i)||wishFirstMissing('x',i);if(w)return '願望（'+w+'）';}const nf=F.find(f=>f.numN);if(nf){const e=numCheck(st.f.nums,nf.numN);if(e)return '!'+e;}return '';}
 function formCheck(i){const b=$('f-next');if(!b)return;const m=formMissing(i);b.disabled=!!m;b.textContent=m?(m[0]==='!'?m.slice(1):`請填寫「${m}」`):'下一步：匯款與送出 →';numsHint(i);}
 
 /* 第 3 步：匯款與送出 */
@@ -1645,7 +1647,7 @@ function step3(i){
   return h;
 }
 function setOther(i,v){S(i).other=v;const b=$('p-bankbox');if(b)b.style.display=v?'none':'';flowRender(i);}
-function payReason(i){const st=S(i);const br=bundleReason(i);if(br)return br;if(st.other)return '';if(!/^\d{5}$/.test(st.f._last5||''))return '請填寫匯款帳號後五碼（5 個數字）';if(!String(st.f._bank||'').trim())return '請填寫匯款銀行';if(!st.chk)return '請勾選「我已完成匯款」';return '';}
+function payReason(i){const st=S(i);const br=bundleReason(i);if(br)return br;if(burnDateMiss(i))return '請先選擇蠟燭代燒日期';if(st.other)return '';if(!/^\d{5}$/.test(st.f._last5||''))return '請填寫匯款帳號後五碼（5 個數字）';if(!String(st.f._bank||'').trim())return '請填寫匯款銀行';if(!st.chk)return '請勾選「我已完成匯款」';return '';}
 function msgCore(i){
   const s=SVCS[i],st=S(i),p=plan(i);
   let m=`🔮 ${B.brand}｜${s.name}預約\n`+(st.lines?cartMsg(i):`【方案】${p.name}${s.type==='ritual'&&s.qty?` × ${st.qty}`:''}（${fmt(amount(i))}）\n`);
@@ -1704,6 +1706,14 @@ function fmtFull(d){const p=tpParts(d);return `${p.y}/${p.m}/${p.d}（${p.wd}）
 function moonSVG(type){const defs='<defs><radialGradient id="mg" cx="45%" cy="40%" r="60%"><stop offset="0%" stop-color="#FFFFFF"/><stop offset="65%" stop-color="var(--hl)"/><stop offset="100%" stop-color="var(--btn)"/></radialGradient><filter id="mb"><feGaussianBlur stdDeviation="4"/></filter></defs>';
   return type==='full'?defs+'<circle cx="50" cy="50" r="34" fill="var(--hl)" opacity=".55" filter="url(#mb)"/><circle cx="50" cy="50" r="27" fill="url(#mg)"/>':defs+'<circle cx="50" cy="50" r="32" fill="var(--hl)" opacity=".45" filter="url(#mb)"/><path d="M62 24 A27 27 0 1 0 62 76 A21 21 0 1 1 62 24 Z" fill="url(#mg)"/>';}
 function moonHeroHTML(){const e=moonList()[0],p=tpParts(e.date),du=Math.ceil((e.date-new Date())/86400000);return `<div class="moonhero"><svg viewBox="0 0 100 100">${moonSVG(e.phase)}</svg><div class="eyebrow">NEXT RITUAL DATE</div><div style="font-size:13px;color:var(--ink-2);margin-top:12px">最近的吉日</div><div class="date">${+p.m}/${+p.d}</div><div class="meta">${p.y} · 星期${p.wd} · ${p.hh}:${p.mm} · ${e.sign}座${e.phase==='new'?'新月':'滿月'}</div><div class="cd">${du<=0?'就是今天':'還有 '+du+' 天'}</div></div>`;}
+/* 加購的蠟燭代燒：選擇吉日（存在 S(i).f.addDate，用月相日期的時間戳記，隔天回來也不會跑掉） */
+function addBurnOf(i){if(isTarot(i))return ADDS.some(a=>a.way==='burn');if(isCandleSvc(i)){const sv=SVCS[i];if(sv.type==='ritual'&&sv.moon)return false;return cxOf(i).some(a=>a.way==='burn');}return false;}
+function burnDateOf(i){const L=moonList(),t=+S(i).f.addDate;const k=L.findIndex(e=>+e.date===t);return k<0?null:L[k];}
+function burnDateMiss(i){return addBurnOf(i)&&!burnDateOf(i);}
+function burnDateTxt(i,full){const e=burnDateOf(i);if(!e)return '（待選）';return `${fmtFull(e.date)} ${full?e.sign+'座':''}${e.phase==='new'?'新月':'滿月'}`;}
+function burnDatePick(i,k,el){const L=moonList();S(i).f.addDate=+L[k].date;if(el&&el.parentNode)el.parentNode.querySelectorAll('.opt').forEach(o=>o.classList.toggle('sel',o===el));if($('p-pv'))flowRender(i);if($('f-next'))formCheck(i);}
+function burnDateHTML(i){if(!addBurnOf(i))return '';const L=moonList(),cur=burnDateOf(i)||{};
+ return `<div class="form-sub">🕯️ 選擇蠟燭代燒的日期<span class="req">必選</span></div><p class="hint" style="margin:0 0 8px">新月與滿月都是吉日，選最近、最順的日子即可。</p><div class="dates">`+L.map((e,k)=>{const p=tpParts(e.date),du=Math.ceil((e.date-new Date())/86400000);return `<div class="opt ${+e.date===+cur.date?'sel':''}" onclick="burnDatePick(${i},${k},this)"><div class="dc-day">${+p.d}<small>${+p.m}月</small></div><div class="dc-ph">${e.phase==='new'?'🌙 新月':'🌕 滿月'}</div><div class="dc-sign">${e.sign}座 · 週${p.wd}</div><div class="dc-sign">${du<=0?'今天':'還有 '+du+' 天'}</div></div>`;}).join('')+`</div><div class="swipe">← 左右滑動看更多吉日 →</div>`;}
 function datesHTML(i){const st=S(i);return moonList().map((e,k)=>{const p=tpParts(e.date),du=Math.ceil((e.date-new Date())/86400000);return `<div class="opt ${k===st.date?'sel':''}" onclick="S(${i}).date=${k};document.querySelectorAll('.dates .opt').forEach((o,j)=>o.classList.toggle('sel',j===${k}))"><div class="dc-day">${+p.d}<small>${+p.m}月</small></div><div class="dc-ph">${e.phase==='new'?'🌙 新月':'🌕 滿月'}</div><div class="dc-sign">${e.sign}座 · 週${p.wd}</div><div class="dc-sign">${du<=0?'今天':'還有 '+du+' 天'}</div></div>`;}).join('');}
 
 /* ═════════ 抽牌動畫 ═════════ */
