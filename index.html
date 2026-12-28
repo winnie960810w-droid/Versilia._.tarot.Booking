@@ -671,6 +671,36 @@ async function notifyLine(kind,msg){
   try{const r=await fetch(CFG.gas,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({kind,msg})});let j=null;try{j=await r.json();}catch(e){}return j?j.ok===true:r.ok;}catch(e){return false;}
 }
 
+/* ═════════ 訂單後台（Google 試算表）═════════
+   客人按「傳送至官方Line／複製／綠界」時，把訂單也悄悄記一份到寧汐的訂單後台。
+   失敗不會影響客人：會先存在手機裡，下次再補送。要關掉的話把 ORDER_API 改成空字串 '' 就好。 */
+const ORDER_API='https://script.google.com/macros/s/AKfycbyYBzqqrsgvEqZZSQ3fCujgoH7BkYUjzLDBU-ln_VB_F9yzcd3Xq7vtlh7z4ywt7bWB/exec';
+function h53(t){let a=0xdeadbeef,b=0x41c6ce57;for(let i=0;i<t.length;i++){const c=t.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677);}a=Math.imul(a^(a>>>16),2246822507)^Math.imul(b^(b>>>13),3266489909);b=Math.imul(b^(b>>>16),2246822507)^Math.imul(a^(a>>>13),3266489909);return 4294967296*(2097151&b)+(a>>>0);}
+function orderBase(i){return msgCore(i)+attMsg(i)+giftMsg(i)+discMsg(i);}
+function orderRef(i){const d=tpParts(new Date()),h=h53(orderBase(i)).toString(36).toUpperCase().padStart(6,'0').slice(-6);return 'VT'+d.y.slice(2)+d.m+d.d+'-'+h;}
+function orderPayload(i,method){
+  const st=S(i),f=st.f||{},s=SVCS[i],p=plan(i),pl=p?p.name:'';
+  const items=[{type:isCandleSvc(i)?'candle':(i===TEXT?'text':'service'),title:(st.lines?st.lines.map(l=>s.plans[l.n].name.replace(/^魔法蠟燭(單顆|套組)・/,'')+' ×'+l.q).join('、'):(s.name+(pl?'・'+pl:''))).slice(0,100),desc:'',price:isTarot(i)?amount(i):(amount(i)+cxSub(i)-(s.ship||0)),msg:buildMsg(i)}];
+  if(isTarot(i)&&ADDS.length)items.push({type:'candle',title:'加購蠟燭',desc:'',price:addsSub(),msg:'（內容請看第一項訂單的完整訊息）'});
+  if(isCandleSvc(i)){const t=tarotAddOf(i);if(t!=null)items.push({type:'text',title:SVCS[t].name+'（加購）',desc:'',price:amount(t),msg:'（內容請看第一項訂單的完整訊息）'});}
+  const ship=needShip(i)||(isTarot(i)&&ADDS.some(a=>a.way==='send'))?{way:'7-11',rec:f.rname||'',tel:f.rphone||'',store:f.store||''}:{};
+  const T=total(i);
+  return {action:'save',ref:orderRef(i),name:String(f.name||f.me||'').slice(0,60),ig:String(f.contact||'').slice(0,200),items,ship,total:T,off:disc(i),fee:shipOf(i),
+    dcode:dcodeOk(DCODE)?dnorm(DCODE):'',method:method==='card'?'card':'bank',bank:String(f._bank||''),last5:String(f._last5||''),payer:String(f.name||f.me||''),trade:'',dcode:(()=>{try{return dcodeOk(DCODE)?dnorm(DCODE):'';}catch(e){return '';}})()};
+}
+function outboxGet(){try{return JSON.parse(localStorage.getItem('vt_outbox')||'[]')||[];}catch(e){return [];}}
+function outboxSet(a){try{localStorage.setItem('vt_outbox',JSON.stringify(a.slice(-10)));}catch(e){}}
+async function postOrder(o){const r=await fetch(ORDER_API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(o),keepalive:true});const j=await r.json();if(!j||j.ok!==true)throw new Error('x');}
+async function outboxFlush(){if(!ORDER_API)return;const a=outboxGet();if(!a.length)return;outboxSet([]);const left=[];for(const o of a){try{await postOrder(o);}catch(e){left.push(o);}}if(left.length)outboxSet(left.concat(outboxGet()));}
+async function saveOrder(i,method){
+  if(!ORDER_API)return;
+  try{const o=orderPayload(i,method);
+    const key='vt_saved_'+o.ref+'_'+o.method;try{if(sessionStorage.getItem(key))return;}catch(e){}
+    try{await postOrder(o);try{sessionStorage.setItem(key,'1');}catch(e){}}catch(e){outboxSet(outboxGet().filter(x=>x.ref!==o.ref).concat([o]));}
+  }catch(e){}
+}
+setTimeout(()=>{try{outboxFlush();}catch(e){}},3000);
+
 /* ═════════ 分層選單 ═════════ */
 const byId=id=>SVCS.findIndex(s=>s.id===id);
 const TEXT=byId('y9j12s8'),VOICE=byId('247e7m7');
@@ -1416,7 +1446,7 @@ function openPaySheet(i){
  <p class="hint" style="margin:6px 0 10px;line-height:1.9">不方便匯款的話，可以到綠界的表單付款噢～<br>提供的付款方式有：<br>✓ Apple Pay　✓ 信用卡一次付清<br>✓ ATM 虛擬帳號　✓ 超商代碼</p>
  <div class="why-box" style="margin:0 0 10px;line-height:1.9">📌 進入綠界的表單後，請把「上方顯示的金額」當成「數量」來選噢！<br>例如金額是 3980 元，數量就選 3980 個～</div>
  <div class="amt-hint sm">你這一筆的金額是 <b>${fmt(amt)}</b>　👉 數量請選 <span class="amt-big">${amt}</span> 個</div>
- <a class="btn" href="${esc(PAY.card)}" target="_blank" rel="noopener" style="margin-top:12px">點我進入綠界表單付款💳</a>
+ <a class="btn" href="${esc(PAY.card)}" target="_blank" rel="noopener" onclick="saveOrder(${i},'card')" style="margin-top:12px">點我進入綠界表單付款💳</a>
  <div class="pay-warn sm"><b>‼️ 付完款別忘了回來！</b><br>回到這個網頁，勾選「我已用其他方式付款完成」，再按「傳送至官方Line 給寧汐確認～」，寧汐才會收到你的訂單噢‼️</div>
  <p class="hint" style="margin:10px 2px 0;line-height:1.9">🔔 表單會在<b>新的分頁</b>打開，付完款後請切換回這個網頁～</p></div>`;
  requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add('open')));
@@ -1660,7 +1690,8 @@ function msgCore(i){
   fieldsOf(i).forEach(f=>{if(f.sub){m+=`\n── ${f.sub.replace(/^\S+\s/,'')} ──\n`;return;}if(f.rem||f.k==='qscope')return;let v=String(st.f[f.k]||'').trim();if(f.pre&&st.f.qscope)v=qPre(i)+v;if(!v&&!f.req)return;m+=f.ta?`${f.l}：\n${v||'（待填）'}\n`:`${f.l}：${v||'（待填）'}\n`;});
   return m;
 }
-function buildMsg(i){const st=S(i);let m=msgCore(i)+attMsg(i)+giftMsg(i)+discMsg(i);const T=total(i);
+function buildMsg(i){const m0=buildMsg0(i);if(!ORDER_API)return m0;const t='\n━━━━━━━━━━━\n謝謝 🙏';return m0.endsWith(t)?m0.slice(0,-t.length)+`\n訂單編號：${orderRef(i)}`+t:m0;}
+function buildMsg0(i){const st=S(i);let m=msgCore(i)+attMsg(i)+giftMsg(i)+discMsg(i);const T=total(i);
   if(st.other)return m+`\n【付款方式】其他方式（客人表示已付款完成，待確認）\n付款金額：${fmt(T)}\n━━━━━━━━━━━\n謝謝 🙏`;
   m+=`\n【匯款資訊】\n匯款銀行：${st.f._bank||'（待填）'}\n帳號後五碼：${st.f._last5||'（待填）'}\n匯款金額：${fmt(T)}\n`;
   if(PAY.invoice)m+=`發票表單：${st.chk?'已填寫':'（尚未勾選）'}\n`;
@@ -1680,8 +1711,8 @@ async function flowSend(i){
   if(ok){st.sent=true;orderDone(i);b.style.display='none';$('p-ok').style.display='';const e=$('p-err');if(e)e.remove();}
   else{b.disabled=false;b.textContent='✦ 再試一次送出';$('p-fb').style.display='';let e=$('p-err');if(!e){e=document.createElement('div');e.id='p-err';e.className='send-err';b.after(e);}e.textContent='自動送出沒有成功，請改按下方綠色按鈕，用 LINE 傳送 🙏';}
 }
-function lineSend(e,i){e.preventDefault();if(payReason(i))return;const msg=buildMsg(i);copyText(msg);triedSet();const u=lineURL(msg);const w=window.open(u,'_blank');if(!w)location.href=u;}
-function flowCopy(i){copyText(buildMsg(i),()=>{triedSet();const c=$('p-copy');c.textContent='✓ 已複製，請貼到 LINE';c.classList.add('ok');setTimeout(()=>{c.classList.remove('ok');flowRender(i);},2600);});}
+function lineSend(e,i){e.preventDefault();if(payReason(i))return;const msg=buildMsg(i);copyText(msg);triedSet();saveOrder(i,S(i).other?'card':'bank');const u=lineURL(msg);const w=window.open(u,'_blank');if(!w)location.href=u;}
+function flowCopy(i){copyText(buildMsg(i),()=>{triedSet();saveOrder(i,S(i).other?'card':'bank');const c=$('p-copy');c.textContent='✓ 已複製，請貼到 LINE';c.classList.add('ok');setTimeout(()=>{c.classList.remove('ok');flowRender(i);},2600);});}
 
 /* ═════════ 月相（Meeus） ═════════ */
 function toRad(d){return d*Math.PI/180;}
