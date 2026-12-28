@@ -678,11 +678,22 @@ const ORDER_API='https://script.google.com/macros/s/AKfycbyYBzqqrsgvEqZZSQ3fCujg
 function h53(t){let a=0xdeadbeef,b=0x41c6ce57;for(let i=0;i<t.length;i++){const c=t.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677);}a=Math.imul(a^(a>>>16),2246822507)^Math.imul(b^(b>>>13),3266489909);b=Math.imul(b^(b>>>16),2246822507)^Math.imul(a^(a>>>13),3266489909);return 4294967296*(2097151&b)+(a>>>0);}
 function orderBase(i){return msgCore(i)+attMsg(i)+giftMsg(i)+discMsg(i);}
 function orderRef(i){const d=tpParts(new Date()),h=h53(orderBase(i)).toString(36).toUpperCase().padStart(6,'0').slice(-6);return 'VT'+d.y.slice(2)+d.m+d.d+'-'+h;}
+/* 訂單類別標籤：後台提醒信會用（例：寧汐！～你還有一筆簡易占卜沒完成噢） */
+function kindOf(i){
+  try{const s=SVCS[i];if(!s)return '';const pn=(plan(i)||{}).name||'';
+    if(isCandleSvc(i)){const burn=[CANDLE.single.burn,CANDLE.set.burn].includes(i),a=[burn?'魔法蠟燭代燒':'魔法蠟燭出貨'];
+      if(s.type!=='ritual'||!s.moon){const cx=cxOf(i);if(cx.some(x=>x.way==='burn')&&!burn)a.push('魔法蠟燭代燒');if(cx.some(x=>x.way!=='burn')&&burn)a.push('魔法蠟燭出貨');}
+      return a.join('、');}
+    if(i===VOICE)return '語音占卜';
+    if(i===TEXT)return /簡易/.test(pn)?'簡易占卜':'深度占卜';
+    return /簡易/.test(pn)?'簡易占卜':String(s.name||'').replace(/塔羅|諮詢/g,'').slice(0,20)||'占卜';
+  }catch(e){return '';}
+}
 function orderPayload(i,method){
   const st=S(i),f=st.f||{},s=SVCS[i],p=plan(i),pl=p?p.name:'';
-  const items=[{type:isCandleSvc(i)?'candle':(i===TEXT?'text':'service'),title:(st.lines?st.lines.map(l=>s.plans[l.n].name.replace(/^魔法蠟燭(單顆|套組)・/,'')+' ×'+l.q).join('、'):(s.name+(pl?'・'+pl:''))).slice(0,100),desc:'',price:isTarot(i)?amount(i):(amount(i)+cxSub(i)-(s.ship||0)),msg:buildMsg(i)}];
-  if(isTarot(i)&&ADDS.length)items.push({type:'candle',title:'加購蠟燭',desc:'',price:addsSub(),msg:'（內容請看第一項訂單的完整訊息）'});
-  if(isCandleSvc(i)){const t=tarotAddOf(i);if(t!=null)items.push({type:'text',title:SVCS[t].name+'（加購）',desc:'',price:amount(t),msg:'（內容請看第一項訂單的完整訊息）'});}
+  const items=[{type:isCandleSvc(i)?'candle':(i===TEXT?'text':'service'),title:(st.lines?st.lines.map(l=>s.plans[l.n].name.replace(/^魔法蠟燭(單顆|套組)・/,'')+' ×'+l.q).join('、'):(s.name+(pl?'・'+pl:''))).slice(0,100),desc:kindOf(i),price:isTarot(i)?amount(i):(amount(i)+cxSub(i)-(s.ship||0)),msg:buildMsg(i)}];
+  if(isTarot(i)&&ADDS.length)items.push({type:'candle',title:'加購蠟燭',desc:[...new Set(ADDS.map(a=>a.way==='burn'?'魔法蠟燭代燒':'魔法蠟燭出貨'))].join('、'),price:addsSub(),msg:'（內容請看第一項訂單的完整訊息）'});
+  if(isCandleSvc(i)){const t=tarotAddOf(i);if(t!=null)items.push({type:'text',title:SVCS[t].name+'（加購）',desc:kindOf(t),price:amount(t),msg:'（內容請看第一項訂單的完整訊息）'});}
   const ship=needShip(i)||(isTarot(i)&&ADDS.some(a=>a.way==='send'))?{way:'7-11',rec:f.rname||'',tel:f.rphone||'',store:f.store||''}:{};
   const T=total(i);
   return {action:'save',ref:orderRef(i),name:String(f.name||f.me||'').slice(0,60),ig:String(f.contact||'').slice(0,200),items,ship,total:T,off:disc(i),fee:shipOf(i),
